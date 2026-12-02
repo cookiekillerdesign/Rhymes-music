@@ -28,8 +28,7 @@ const CRUMBS = Array.from({ length: 10 }, (_, i) => i);
 
 /*
  * Кнопка автора. За курсором ползёт оранжевое свечение, печенька горит (мерцает огонь),
- * а при наведении крутится, подпрыгивает и разбрасывает крошки; «Сделано» сменяется
- * на «Смотреть портфолио».
+ * а при наведении крутится, подпрыгивает и разбрасывает крошки.
  */
 function MadeBy() {
   const onMove = (e) => {
@@ -38,11 +37,7 @@ function MadeBy() {
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
   return (
-    <a className="gift__by" href="https://cookiekiller.online" target="_blank" rel="noopener noreferrer" aria-label="Сделано cookiekiller.online — портфолио" onPointerMove={onMove}>
-      <span className="gift__made" aria-hidden="true">
-        <span>Сделано</span>
-        <span>Портфолио →</span>
-      </span>
+    <a className="gift__by" href="https://cookiekiller.online" target="_blank" rel="noopener noreferrer" aria-label="cookiekiller.online — портфолио автора сайта" onPointerMove={onMove}>
       <span className="gift__logo" aria-hidden="true">
         {/* Логотип вставлен разметкой, чтобы печенька могла крутиться отдельно от надписи */}
         <span dangerouslySetInnerHTML={{ __html: cookiekillerSvg }} />
