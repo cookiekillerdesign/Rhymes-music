@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 
 /* Элементы, к которым кольцо «прилипает» и которые тянутся за курсором */
 const MAGNETIC = "a.btn, button.btn, .soc, .hero-nav__arrows button, .job-row__go";
-const INTERACTIVE = "a, button, [role=slider], input, select, textarea, label";
+// .field — поле формы целиком: подпись, инпут и зазор между ними одна зона, кольцо не «мигает»
+const INTERACTIVE = "a, button, [role=slider], input, select, textarea, label, .field";
+/** Задержка перед сбросом состояния ховера: проход по щели между элементами не дёргает кольцо */
+const HOVER_RELEASE_MS = 120;
 
 const FOLLOW = 0.2;          // скорость, с которой кольцо догоняет точку
 const FOLLOW_MAGNET = 0.3;
@@ -46,6 +49,22 @@ export default function Cursor() {
 
     html.classList.add("has-cursor");
 
+    // Включаем ховер сразу, а выключаем с задержкой: иначе на границах элементов
+    // кольцо скачет между 38 и 64 px и подпись мигает
+    let hoverTimer = 0;
+    const applyHover = (text, link) => {
+      root.classList.toggle("is-label", Boolean(text));
+      if (text && label.textContent !== text) label.textContent = text;
+      root.classList.toggle("is-link", link);
+    };
+    const setHover = (text, link) => {
+      const growing = (text && !root.classList.contains("is-label")) || (link && !root.classList.contains("is-link"))
+        || (text && label.textContent !== text);
+      clearTimeout(hoverTimer);
+      if (growing || (text && link === root.classList.contains("is-link"))) applyHover(text, link);
+      else hoverTimer = setTimeout(() => applyHover(text, link), HOVER_RELEASE_MS);
+    };
+
     const releaseMagnet = () => {
       if (!magnet) return;
       // Свойство translate, а не transform: не затираем собственные transform кнопки (:active, hover)
@@ -74,9 +93,7 @@ export default function Cursor() {
       const target = e.target instanceof Element ? e.target : null;
 
       const text = target?.closest("[data-cursor]")?.dataset.cursor ?? "";
-      root.classList.toggle("is-label", Boolean(text));
-      if (label.textContent !== text) label.textContent = text;
-      root.classList.toggle("is-link", !text && Boolean(target?.closest(INTERACTIVE)));
+      setHover(text, !text && Boolean(target?.closest(INTERACTIVE)));
 
       const next = text ? null : target?.closest(MAGNETIC) ?? null;
       if (next !== magnet) {
@@ -137,6 +154,7 @@ export default function Cursor() {
 
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(hoverTimer);
       releaseMagnet();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
