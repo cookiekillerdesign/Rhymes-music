@@ -41,7 +41,7 @@ function Chevron({ back = false }) {
 }
 
 /* Навигация карусели: счётчик, полосы автопрокрутки (на десктопе с названиями), стрелки */
-function HeroNav({ releases, index, onSelect, paused, stopped, onToggleStop }) {
+function HeroNav({ releases, index, onSelect, paused }) {
   const total = releases.length;
   const go = (k) => onSelect((k + total) % total);
   return (
@@ -58,12 +58,6 @@ function HeroNav({ releases, index, onSelect, paused, stopped, onToggleStop }) {
         ))}
       </ol>
       <div className="hero-nav__arrows">
-        {/* WCAG 2.2.2: автопрокрутку должно быть можно остановить */}
-        <button type="button" onClick={onToggleStop} aria-pressed={stopped} aria-label={stopped ? "Продолжить автопрокрутку" : "Остановить автопрокрутку"}>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            {stopped ? <path d="M8 5v14l11-7z" fill="currentColor" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />}
-          </svg>
-        </button>
         <button type="button" onClick={() => go(index - 1)} aria-label="Предыдущий релиз"><Chevron back /></button>
         <button type="button" onClick={() => go(index + 1)} aria-label="Следующий релиз"><Chevron /></button>
       </div>
@@ -74,8 +68,7 @@ function HeroNav({ releases, index, onSelect, paused, stopped, onToggleStop }) {
 function HeroReleases({ releases, artists }) {
   const [rawIndex, setI] = useState(0);
   const [hoverPaused, setPaused] = useState(false);
-  const [stopped, setStopped] = useState(false); // остановлено кнопкой — до следующего нажатия
-  const paused = hoverPaused || stopped;
+  const paused = hoverPaused;
   // Список мог сократиться после фонового обновления: индекс не должен выйти за границу
   const i = releases.length ? rawIndex % releases.length : 0;
   const player = usePlayer();
@@ -212,7 +205,7 @@ function HeroReleases({ releases, artists }) {
         </div>
       </div>
 
-      <HeroNav releases={releases} index={i} onSelect={setI} paused={paused} stopped={stopped} onToggleStop={() => setStopped((v) => !v)} />
+      <HeroNav releases={releases} index={i} onSelect={setI} paused={paused} />
     </section>
   );
 }

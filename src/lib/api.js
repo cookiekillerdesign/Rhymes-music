@@ -161,7 +161,7 @@ const mapMerch = (m) => ({
 
 /** Мерч: опубликованные позиции видимых артистов и самого лейбла (artist: null) */
 export async function getMerch() {
-  if (!isLive) return MERCH.map((m) => ({ ...m, id: String(m.id), status: "soon", gallery: [], description: "", sizes: [] }));
+  if (!isLive) return MERCH.map((m) => ({ gallery: [], description: "", sizes: [], status: "soon", ...m, id: String(m.id) }));
   const rows = await cached("merch", () => from("merch", (q) => q.eq("published", true).order("sort").order("id")));
   return rows.map(mapMerch);
 }

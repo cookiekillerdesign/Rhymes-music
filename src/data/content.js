@@ -360,14 +360,18 @@ export const CONCERTS = TOURS.flatMap(({ slug, name, dates }) =>
 
 /* ---------- Мерч (демо-позиции: реальный каталог ведётся в админке) ---------- */
 export const MERCH = [
-  { id: "dora-hoodie", artist: "dora", title: "Худи «Кьют-рок»", type: "Худи", price: 6900 },
-  { id: "dora-tee", artist: "dora", title: "Футболка MISS", type: "Футболка", price: 3500 },
-  { id: "deti-tee", artist: "deti-rave", title: "Футболка «Качает»", type: "Футболка", price: 3500 },
-  { id: "deti-cap", artist: "deti-rave", title: "Кепка THERAPIA", type: "Аксессуар", price: 2900 },
-  { id: "rm-longsleeve", artist: null, title: "Лонгслив Rhymes Music", type: "Лонгслив", price: 4500 },
-  { id: "rm-tote", artist: null, title: "Шопер Rhymes Music", type: "Аксессуар", price: 1900 },
-  { id: "kiskis-tee", artist: "kis-kis", title: "Футболка кис-кис", type: "Футболка", price: 3500 },
-  { id: "polmateri-hoodie", artist: "polmateri", title: "Худи Полматери", type: "Худи", price: 6900 }
+  { id: "rm-hoodie-classic", artist: null, title: "Худи «Новая классика»", type: "Худи", price: 6900, status: "available",
+    description: "Плотное оверсайз-худи с вышитым знаком Rhymes Music на груди и фразой «Здесь рождается новая классика» на спине.", sizes: ["S", "M", "L", "XL"] },
+  { id: "dora-miss-hoodie", artist: "dora", title: "Худи MISS", type: "Худи", price: 7400, status: "available",
+    description: "Розовое худи по мотивам альбома MISS: принт с обложки на спине, вышивка логотипа на рукаве.", sizes: ["XS", "S", "M", "L"] },
+  { id: "dora-sister-tee", artist: "dora", title: "Футболка «Младшая сестра»", type: "Футболка", price: 3500, status: "soon", sizes: ["XS", "S", "M", "L", "XL"] },
+  { id: "deti-turbo-tee", artist: "deti-rave", title: "Футболка «Турбо пушка»", type: "Футболка", price: 3500, status: "available", sizes: ["S", "M", "L", "XL"] },
+  { id: "deti-therapia-cap", artist: "deti-rave", title: "Кепка THERAPIA", type: "Кепка", price: 2900, status: "available", sizes: ["One size"] },
+  { id: "pyro-sun-longsleeve", artist: "pyrokinesis", title: "Лонгслив «Чёрное солнышко»", type: "Лонгслив", price: 4500, status: "soon", sizes: ["S", "M", "L", "XL"] },
+  { id: "kiskis-tee", artist: "kis-kis", title: "Футболка кис-кис", type: "Футболка", price: 3500, status: "sold_out", sizes: ["XS", "S", "M", "L"] },
+  { id: "polmateri-hoodie", artist: "polmateri", title: "Худи Полматери", type: "Худи", price: 6900, status: "soon", sizes: ["S", "M", "L", "XL"] },
+  { id: "gunwest-nicotine-tee", artist: "gunwest", title: "Футболка «Никотин»", type: "Футболка", price: 3500, status: "available", sizes: ["S", "M", "L", "XL"] },
+  { id: "rm-tote", artist: null, title: "Шопер Rhymes Music", type: "Шопер", price: 1900, status: "available", sizes: [] }
 ];
 
 /* ---------- Команда: отделы и их зоны ответственности ---------- */
