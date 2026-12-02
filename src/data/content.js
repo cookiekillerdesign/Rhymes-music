@@ -539,7 +539,7 @@ export const SERVICE_SHOWCASE = [
   {
     title: "Видеопродакшн",
     text: "Полный цикл: художественные концепции, сценарии, монтаж, фотосессии и клипы.",
-    cta: { label: "Смотреть клипы", href: "/#videos", play: true }
+    cta: { label: "Смотреть видео", href: "/videos", play: true }
   },
   {
     title: "Концертные туры",

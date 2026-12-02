@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { ARTISTS, JOBS } from "../src/data/content.js";
 
 const site = process.env.SITE_URL?.replace(/\/+$/, "");
-const STATIC = ["/", "/artists", "/releases", "/concerts", "/booking", "/for-artists", "/merch", "/team", "/jobs", "/contacts"];
+const STATIC = ["/", "/artists", "/releases", "/videos", "/concerts", "/booking", "/for-artists", "/merch", "/team", "/jobs", "/contacts"];
 
 const robots = ["User-agent: *", "Disallow: /admin", site ? `Sitemap: ${site}/sitemap.xml` : null].filter(Boolean).join("\n");
 writeFileSync("public/robots.txt", `${robots}\n`);

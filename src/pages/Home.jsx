@@ -218,7 +218,7 @@ export default function Home() {
   const releases = useQuery(getReleases, [], { refreshOnFocus: true });
   const chart = useQuery(getChart, []);
   const label = useQuery(getLabel, []);
-  // Клипы обновляются так же, как релизы: при возвращении на вкладку спустя 5+ минут
+  // Видео обновляются так же, как релизы: при возвращении на вкладку спустя 5+ минут
   const videos = useQuery(getVideos, [], { refreshOnFocus: true, throwOnError: false });
   const [fullChart, setFullChart] = useState(false);
   // Релизы уже отсортированы от новых к старым (getReleases): первый экран — самые свежие

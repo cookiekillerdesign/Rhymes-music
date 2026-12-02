@@ -12,6 +12,7 @@ import { SocialLinks } from "./Social";
 const NAV = [
   { to: "/artists", label: "Артисты" },
   { to: "/releases", label: "Релизы" },
+  { to: "/videos", label: "Видео" },
   { to: "/concerts", label: "Концерты" },
   { to: "/merch", label: "Мерч" },
   { to: "/booking", label: "Организаторам" },

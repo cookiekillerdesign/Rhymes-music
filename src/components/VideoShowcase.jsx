@@ -28,11 +28,11 @@ function Thumb({ v, hq = false, palette }) {
 }
 
 /*
- * Клипы как кинозал: слева экран с «амбилайтом» — свечение в цвете артиста растекается
+ * Видео как кинозал: слева экран с «амбилайтом» — свечение в цвете артиста растекается
  * за кадр, справа плейлист-индекс с номерами. Наведение на строку подсвечивает экран
  * следующим клипом, клик ставит его. Плеер YouTube грузится только по «Смотреть».
  */
-export default function VideoShowcase({ videos, artists }) {
+export default function VideoShowcase({ videos, artists, limit = LIST_LIMIT, title = "Видео", as = "h2" }) {
   const player = usePlayer();
   const [artist, setArtist] = useState(ALL);
   const [currentId, setCurrentId] = useState(null);
@@ -46,7 +46,7 @@ export default function VideoShowcase({ videos, artists }) {
 
   const list = useMemo(() => (artist === ALL ? videos : videos.filter((v) => v.slug === artist)), [videos, artist]);
   const current = list.find((v) => v.id === currentId) ?? list[0];
-  const shown = list.slice(0, LIST_LIMIT);
+  const shown = list.slice(0, limit);
   const preview = (!playing && shown.find((v) => v.id === hoverId)) || current;
 
   const options = useMemo(() => {
@@ -66,9 +66,9 @@ export default function VideoShowcase({ videos, artists }) {
     <section className="section cinema" id="videos" aria-labelledby="h-videos" style={{ "--c1": c1, "--c2": c2 }}>
       <div className="cinema__glow" aria-hidden="true" />
       <div className="wrap cinema__head">
-        <RevealTitle className="h-xl" as="h2">Клипы</RevealTitle>
+        <RevealTitle className="h-xl" as={as}>{title}</RevealTitle>
         <div className="cinema__tools" id="h-videos">
-          <span className="cinema__count">{pluralize(list.length, ["клип", "клипа", "клипов"])}</span>
+          <span className="cinema__count">{pluralize(list.length, ["видео", "видео", "видео"])}</span>
           <Dropdown
             label="Артист" value={artist}
             onChange={(v) => { setArtist(v); setCurrentId(null); setPlaying(false); }}
@@ -89,7 +89,7 @@ export default function VideoShowcase({ videos, artists }) {
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
               />
             ) : (
-              <button className="cinema__poster" onClick={watch} data-cursor="Смотреть" aria-label={`Смотреть клип ${current.title}`}>
+              <button className="cinema__poster" onClick={watch} data-cursor="Смотреть" aria-label={`Смотреть видео ${current.title}`}>
                 <Thumb key={preview.id} v={preview} hq palette={paletteOf(preview.slug)} />
                 <span className="cinema__vignette" aria-hidden="true" />
                 <span className="cinema__caption" aria-hidden="true">
@@ -105,7 +105,7 @@ export default function VideoShowcase({ videos, artists }) {
             {isNew(current) && <span className="hero__badge">Новый клип</span>}
             <span>{pad2(index + 1)} / {pad2(list.length)}</span>
             {current.published_at && <time dateTime={current.published_at}>{formatDate(current.published_at)}</time>}
-            <Link to={`/artist/${current.slug}#videos`} className="section__link">Все клипы {current.artist} <Icon name="arrow" size={16} /></Link>
+            <Link to={`/artist/${current.slug}#videos`} className="section__link">Все видео {current.artist} <Icon name="arrow" size={16} /></Link>
           </div>
         </div>
 

@@ -15,6 +15,7 @@ import Home from "./pages/Home";
 const Artists = lazy(() => import("./pages/Artists"));
 const Artist = lazy(() => import("./pages/Artist"));
 const Releases = lazy(() => import("./pages/Releases"));
+const Videos = lazy(() => import("./pages/Videos"));
 const Concerts = lazy(() => import("./pages/Concerts"));
 const Booking = lazy(() => import("./pages/Booking"));
 const Contacts = lazy(() => import("./pages/Contacts"));
@@ -68,6 +69,7 @@ function Site() {
                   <Route path="/artists" element={<Artists />} />
                   <Route path="/artist/:slug" element={<Artist />} />
                   <Route path="/releases" element={<Releases />} />
+                  <Route path="/videos" element={<Videos />} />
                   <Route path="/concerts" element={<Concerts />} />
                   <Route path="/booking" element={<Booking />} />
                   <Route path="/contacts" element={<Contacts />} />

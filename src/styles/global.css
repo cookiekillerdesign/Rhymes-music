@@ -1001,3 +1001,4 @@ html.lenis, html.lenis body { height: auto; }
   .cinema__play { padding: 0 4px; background: var(--accent); }
   .cinema__play svg { background: transparent; color: #000; }
 }
+.page--videos .cinema { padding-top: 0; }

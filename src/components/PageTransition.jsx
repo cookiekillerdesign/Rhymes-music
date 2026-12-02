@@ -59,7 +59,7 @@ export default function PageTransition({ children }) {
   }, [location]);
 
   useEffect(() => {
-    const titles = { "/": "Rhymes Music", "/artists": "Артисты", "/releases": "Релизы", "/concerts": "Концерты", "/contacts": "Контакты", "/merch": "Мерч", "/for-artists": "Артистам", "/team": "Команда", "/jobs": "Вакансии", "/legal": "Документы", "/booking": "Организаторам" };
+    const titles = { "/": "Rhymes Music", "/artists": "Артисты", "/releases": "Релизы", "/videos": "Видео", "/concerts": "Концерты", "/contacts": "Контакты", "/merch": "Мерч", "/for-artists": "Артистам", "/team": "Команда", "/jobs": "Вакансии", "/legal": "Документы", "/booking": "Организаторам" };
     if (titles[shown.pathname]) document.title = shown.pathname === "/" ? "Rhymes Music" : `${titles[shown.pathname]} — Rhymes Music`;
   }, [shown]);
 

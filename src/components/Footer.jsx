@@ -9,6 +9,7 @@ import { safeUrl } from "../lib/format";
 const NAV_LABEL = [
   { to: "/artists", label: "Артисты" },
   { to: "/releases", label: "Релизы" },
+  { to: "/videos", label: "Видео" },
   { to: "/concerts", label: "Концерты" },
   { to: "/merch", label: "Мерч" }
 ];
