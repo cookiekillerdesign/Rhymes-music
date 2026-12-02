@@ -13,7 +13,7 @@ export default function Contacts() {
       </header>
       <ul className="contacts">
         {LABEL.contacts.map((c) => (
-          <li key={c.email}>
+          <li key={c.email} id={c.email.split("@")[0]}>
             <span>{c.label}</span>
             <a href={`mailto:${c.email}`}>{c.email}</a>
           </li>

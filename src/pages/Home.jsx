@@ -276,20 +276,6 @@ export default function Home() {
 
       <Services />
 
-      <section className="section wrap doors" aria-label="Работа с лейблом">
-        <Link to="/booking" className="door" data-cursor="Перейти">
-          <span className="door__kicker">Организаторам и брендам</span>
-          <b className="door__title"><span>Соберите</span> <span>лайнап</span></b>
-          <span className="door__text">Добавьте артистов в лайнап и отправьте одну заявку на всех. Пресс-киты и райдеры лежат на страницах артистов.</span>
-          <span className="door__go"><Icon name="arrow" /></span>
-        </Link>
-        <Link to="/for-artists#h-demo" className="door door--accent" data-cursor="Перейти">
-          <span className="door__kicker">Артистам</span>
-          <b className="door__title"><span>Отправьте</span> <span>демо</span></b>
-          <span className="door__text">Маркетинг релизов, видеопродакшн, туры, интеграции и мерч. Пришлите ссылку на трек и пару слов о себе.</span>
-          <span className="door__go"><Icon name="arrow" /></span>
-        </Link>
-      </section>
     </main>
   );
 }
