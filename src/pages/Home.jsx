@@ -194,9 +194,13 @@ function HeroReleases({ releases, artists }) {
           <Cover src={r.cover} alt={`Обложка: ${r.title}`} className="hero__cover" />
         </div>
         <div className="hero__copy">
-          <p className="hero__fade hero__kicker"><span className="hero__badge">Новый релиз</span><span>{r.type}</span></p>
-          {/* Объявляем смену слайда, только когда автопрокрутка стоит, иначе скринридер говорит каждые 7 с */}
-          <FitTitle className="hero__title" text={r.title} maxLines={2} aria-live={paused ? "polite" : "off"} />
+          {/* Бейджи и название прижаты книзу общего блока: у однострочного названия бейджи
+              стоят прямо над ним, а место под две строки всё равно зарезервировано — соседи не прыгают */}
+          <div className="hero__head">
+            <p className="hero__fade hero__kicker"><span className="hero__badge">Новый релиз</span><span>{r.type}</span></p>
+            {/* Объявляем смену слайда, только когда автопрокрутка стоит, иначе скринридер говорит каждые 7 с */}
+            <FitTitle className="hero__title" text={r.title} maxLines={2} aria-live={paused ? "polite" : "off"} />
+          </div>
           <p className="hero__fade hero__artists">{artist ? <Link to={`/artist/${artist.slug}`}>{r.artists}</Link> : r.artists}</p>
           <div className="hero__fade hero__actions">
             <button className="btn btn--accent btn--lg" onClick={() => player.play(r, playable)}>

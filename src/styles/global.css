@@ -190,9 +190,8 @@ a.lang__item:hover { background: rgba(255, 255, 255, 0.07); }
 .hero__inner { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(28px, 5vw, 96px); padding-top: calc(var(--nav-h) + 40px); padding-bottom: 40px; }
 .hero__art { position: relative; width: 100%; max-width: 600px; perspective: 1200px; }
 .hero__cover { position: relative; z-index: 1; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.6s var(--ease); }
-.hero__kicker { display: flex; align-items: center; gap: 14px; margin: 0 0 clamp(22px, 2.4vw, 36px); color: rgba(244, 244, 242, 0.75); font-size: 12px; font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: 0.1em; }
-.hero__kicker > span:not(.hero__badge) { padding: 7px 0; }
-.hero__badge { padding: 7px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: 0.06em; }
+.hero__kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; color: rgba(244, 244, 242, 0.75); font-size: 15px; }
+.hero__badge { padding: 6px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; line-height: 1; }
 .hero__artists a { border-bottom: 1px solid var(--line-strong); transition: border-color 0.3s; }
 .hero__artists a:hover { border-color: var(--fg); }
 .hero__title { margin: -0.1em 0 0; font: 800 clamp(48px, 8.5vw, 168px)/1.04 var(--display); text-transform: uppercase; letter-spacing: -0.02em; overflow: hidden; padding: 0.1em 0 0.06em; }
@@ -1078,3 +1077,8 @@ html.lenis, html.lenis body { height: auto; }
 .intro__text { margin: 0; max-width: 24ch; min-height: 2.1em; font: 800 clamp(18px, 2.4vw, 34px)/1.05 var(--display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--fg); font-variant-numeric: tabular-nums; }
 .intro__word { display: inline-block; white-space: nowrap; will-change: transform, opacity, filter; }
 .intro__text .intro__word + .intro__word { margin-left: 0.28em; }
+
+/* Бейджи + название: резерв под две строки на весь блок, содержимое прижато книзу */
+.hero__head { --hero-fs: clamp(48px, 8.5vw, 168px); display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(var(--hero-fs) * 2.08 + 48px); }
+.hero__head .fit-title { height: auto; }
+@media (max-width: 900px) { .hero__head { --hero-fs: clamp(44px, 13vw, 88px); } }
