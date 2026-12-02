@@ -4,6 +4,7 @@ import { usePlayer } from "./Player";
 import { Icon } from "./Icons";
 import { Cover } from "./Media";
 import { useRailDrift } from "../lib/useRailDrift";
+import { useDragScroll } from "../lib/useDragScroll";
 import { itemKey } from "../lib/format";
 
 /**
@@ -14,6 +15,8 @@ export default function ReleaseGrid({ releases, artists, rail = false, more = fa
   const player = usePlayer();
   const listRef = useRef(null);
   useRailDrift(listRef, { enabled: rail });
+  // Ленту можно тянуть мышью влево-вправо; на телефоне — пальцем, нативно
+  useDragScroll(listRef);
   const playable = releases.filter((r) => r.preview || r.spotify);
 
   return (

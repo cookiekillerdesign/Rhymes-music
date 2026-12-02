@@ -1082,3 +1082,31 @@ html.lenis, html.lenis body { height: auto; }
 .hero__head { --hero-fs: clamp(48px, 8.5vw, 168px); display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(var(--hero-fs) * 2.08 + 48px); }
 .hero__head .fit-title { height: auto; }
 @media (max-width: 900px) { .hero__head { --hero-fs: clamp(44px, 13vw, 88px); } }
+
+/* Ленту релизов можно тянуть мышью */
+@media (hover: hover) and (pointer: fine) {
+  .rail { cursor: grab; }
+  .rail.is-dragging { cursor: grabbing; user-select: none; scroll-snap-type: none !important; }
+  .rail.is-dragging * { pointer-events: none; }
+  .rail.is-gliding { scroll-snap-type: none !important; }
+}
+.rail img { -webkit-user-drag: none; }
+
+/* «Все релизы»: капсула, которая заливается жёлтым, стрелка вылетает и заменяется новой */
+.more-link {
+  position: relative; display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 6px 0 26px;
+  border-radius: 999px; border: 1px solid var(--line-strong); font-weight: 700; font-size: 15px; overflow: hidden; isolation: isolate;
+  transition: color .45s var(--ease), border-color .45s;
+}
+.more-link::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); border-radius: inherit; transform: translateY(101%); transition: transform .55s var(--ease-io); }
+.more-link:hover, .more-link:focus-visible { color: var(--on-accent); border-color: var(--accent); }
+.more-link:hover::before, .more-link:focus-visible::before { transform: none; }
+.more-link__count { min-width: 30px; height: 24px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; background: rgba(255,255,255,.1); font-variant-numeric: tabular-nums; transition: background .45s; }
+.more-link:hover .more-link__count { background: rgba(0,0,0,.12); }
+.more-link__go { position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--fg); color: var(--bg); overflow: hidden; transition: background .45s; }
+.more-link__go svg { position: absolute; left: 13px; top: 13px; transition: transform .5s var(--ease); }
+.more-link__go svg + svg { transform: translate(-150%, 150%); }
+.more-link:hover .more-link__go { background: #000; color: var(--accent); }
+.more-link:hover .more-link__go svg:first-child { transform: translate(150%, -150%); }
+.more-link:hover .more-link__go svg + svg { transform: none; }
+@media (max-width: 600px) { .more-link { height: 48px; padding-left: 18px; } .more-link__go { width: 36px; height: 36px; } .more-link__go svg { left: 9px; top: 9px; } }

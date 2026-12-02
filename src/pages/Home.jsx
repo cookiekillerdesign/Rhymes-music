@@ -259,7 +259,11 @@ export default function Home() {
       <section className="section" aria-labelledby="h-releases">
         <div className="section__head wrap">
           <RevealTitle className="h-xl" as="h2">Релизы</RevealTitle>
-          <Link to="/releases" className="section__link" id="h-releases">Все релизы <Icon name="arrow" size={18} /></Link>
+          <Link to="/releases" className="more-link" id="h-releases">
+            <span className="more-link__label">Все релизы</span>
+            <span className="more-link__count">{releases.data.length}</span>
+            <span className="more-link__go" aria-hidden="true"><Icon name="arrow" size={18} /><Icon name="arrow" size={18} /></span>
+          </Link>
         </div>
         <ReleaseGrid releases={releases.data.slice(0, RAIL_RELEASES)} artists={artists.data} rail more />
       </section>
