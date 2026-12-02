@@ -4,6 +4,7 @@ import { BrowserRouter, MemoryRouter } from "react-router-dom";
 import { PlayerProvider } from "./components/Player";
 import App from "./App";
 import { markReady } from "./components/Ready";
+import { shouldShowPreloader } from "./components/Preloader";
 // Шрифт из пакета, а не с Google Fonts: не блокирует отрисовку чужим доменом и работает без него
 import "@fontsource-variable/onest/wght.css";
 import "./styles/global.css";
@@ -38,5 +39,5 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   </React.StrictMode>
 );
 
-// Интро-анимации первого экрана стартуют после первого кадра — без отдельного экрана загрузки
-requestAnimationFrame(markReady);
+// Интро-анимации первого экрана стартуют после лоадера; если его не показываем — после первого кадра
+if (!shouldShowPreloader()) requestAnimationFrame(markReady);

@@ -1,3 +1,4 @@
+import Preloader, { shouldShowPreloader } from "./components/Preloader";
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Nav from "./components/Nav";
@@ -30,6 +31,9 @@ const Legal = lazy(() => import("./pages/Legal"));
 const Admin = lazy(() => import("./admin/Admin"));
 
 /* Админка живёт отдельно от витрины: без шапки, плеера, курсора и плавного скролла */
+// Решаем один раз при загрузке: смена страниц лоадер не показывает
+const showIntro = shouldShowPreloader();
+
 export default function App() {
   const { pathname } = useLocation();
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
@@ -57,6 +61,7 @@ function Site() {
     <LineupProvider artists={artists || []}>
       <a className="skip" href="#content">К содержанию</a>
       <SmoothScroll />
+      <Preloader enabled={showIntro} />
       <Cursor />
       <Nav />
       <div id="content" tabIndex={-1}>
