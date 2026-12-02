@@ -65,7 +65,7 @@ export const LABEL = {
   socials: [
     { name: "YouTube", url: "https://www.youtube.com/channel/UCFhgVi8XKK8yZ1kEJa4vrhw" },
     { name: "SoundCloud", url: "https://soundcloud.com/rhymes_music" },
-    { name: "VK", url: "https://vk.com/rhymesmusic" }
+    { name: "Instagram", url: "https://www.instagram.com/rhymesmusic/" }
   ],
   // Этот сайт — на русском; другие языки ведут на официальные сайты лейбла
   locales: [
