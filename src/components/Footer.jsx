@@ -1,3 +1,4 @@
+import cookiekillerSvg from "../assets/cookiekiller.svg?raw";
 import { Link } from "react-router-dom";
 import { LogoMark } from "./Logo";
 import { SocialLinks } from "./Social";
@@ -77,11 +78,21 @@ export default function Footer() {
 
         <div className="footer__bottom">
           <span>© 2011–{new Date().getFullYear()} Rhymes Music. Музыка и фото принадлежат лейблу и артистам</span>
-          <span className="footer__gift">
-            <b>Неофициальный сайт</b> — концепт в подарок лейблу от <a href="https://cookiekiller.online" target="_blank" rel="noopener noreferrer">cookiekiller.online</a>.
-            {" "}Официальный сайт: <a href="https://rhymesmusic.ru" target="_blank" rel="noopener noreferrer">rhymesmusic.ru</a>
-          </span>
         </div>
+
+        {/* Подпись автора: сайт неофициальный, это подарок лейблу */}
+        <aside className="gift" aria-label="О сайте">
+          <span className="gift__badge">Неофициальный сайт</span>
+          <p className="gift__text">
+            Концепт и дизайн в подарок лейблу. Официальный сайт —{" "}
+            <a href="https://rhymesmusic.ru" target="_blank" rel="noopener noreferrer">rhymesmusic.ru</a>
+          </p>
+          <a className="gift__by" href="https://cookiekiller.online" target="_blank" rel="noopener noreferrer" aria-label="Сделано cookiekiller.online">
+            <span className="gift__made">Сделано</span>
+            {/* Логотип вставлен разметкой, чтобы печенька могла крутиться отдельно от надписи */}
+            <span className="gift__logo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: cookiekillerSvg }} />
+          </a>
+        </aside>
       </div>
     </footer>
   );

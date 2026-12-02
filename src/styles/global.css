@@ -861,8 +861,6 @@ html.lenis, html.lenis body { height: auto; }
 .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--mute); font-size: 13px; line-height: 1.55; }
 .footer__bottom a { color: rgba(244, 244, 242, 0.85); border-bottom: 1px solid var(--line-strong); }
 .footer__bottom a:hover { color: var(--fg); }
-.footer__gift { max-width: 62ch; }
-.footer__gift b { color: var(--accent); font-weight: 600; }
 @media (max-width: 1000px) { .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
   .footer__head { flex-direction: column; align-items: flex-start; }
@@ -1232,3 +1230,29 @@ html.lenis, html.lenis body { height: auto; }
   .mcard__status { left: 10px; top: 10px; font-size: 11px; padding: 5px 9px; }
   .mitem__sizes button { min-width: 52px; height: 46px; }
 }
+
+/* Подпись «Неофициальный сайт» + логотип автора */
+.gift {
+  margin-top: clamp(28px, 3vw, 44px); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px 28px;
+  padding: 18px 18px 18px 22px; border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(100deg, rgba(245, 134, 52, 0.07), transparent 55%), #0b0b0d;
+}
+.gift__badge { padding: 7px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.gift__text { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.5; }
+.gift__text a { color: var(--fg); border-bottom: 1px solid var(--line-strong); transition: color .25s, border-color .25s; }
+.gift__text a:hover { color: var(--accent); border-color: var(--accent); }
+.gift__by { display: inline-flex; align-items: center; gap: 14px; padding: 10px 18px 10px 16px; border-radius: 14px; border: 1px solid var(--line); transition: border-color .4s, background .4s, transform .4s var(--ease); }
+.gift__by:hover { border-color: rgba(245, 134, 52, .6); background: rgba(245, 134, 52, .08); transform: translateY(-2px); }
+.gift__made { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .1em; }
+.gift__logo { display: block; width: 150px; }
+.gift__logo svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Печенька — первые два контура логотипа: крутится и чуть подпрыгивает при наведении */
+.gift__logo svg path:nth-of-type(-n+2) { transform-box: view-box; transform-origin: 22px 26px; transition: transform .9s var(--ease); }
+.gift__by:hover .gift__logo svg path:nth-of-type(-n+2) { transform: rotate(360deg) scale(1.08); }
+/* Надпись COOKIEKILLER проявляется слева направо при наведении */
+.gift__logo svg path:nth-of-type(n+4) { transition: fill .4s, opacity .4s; }
+.gift__by:hover .gift__logo svg path:nth-of-type(n+4) { fill: #F58634; }
+@media (max-width: 800px) {
+  .gift { grid-template-columns: 1fr; justify-items: start; padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .gift__by:hover .gift__logo svg path { transform: none; } }

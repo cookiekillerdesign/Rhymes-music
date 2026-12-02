@@ -50,7 +50,14 @@ export default function Preloader({ enabled }) {
     const paths = el.querySelectorAll(".intro__logo path");
     paths.forEach((p) => { const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; });
     const REVEAL = 2.9;
-    const logoWidth = () => el.querySelector(".intro__logo").getBoundingClientRect().width;
+    // У SVG знака поле в 1 единицу с каждой стороны (viewBox -1 -1 54 42), сам знак — 52 из 54
+    const logoWidth = () => el.querySelector(".intro__logo").getBoundingClientRect().width * (52 / 54);
+    // Окно в шторке открывается по центру экрана, а знак стоит выше центра (под ним текст).
+    // Пока текст гаснет, плавно опускаем знак ровно в центр — иначе в момент подмены он «прыгает».
+    const toCenter = () => {
+      const r = el.querySelector(".intro__logo").getBoundingClientRect();
+      return window.innerHeight / 2 - (r.top + r.height / 2);
+    };
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ onComplete: finish });
@@ -62,14 +69,16 @@ export default function Preloader({ enabled }) {
         .fromTo(".intro__word", { yPercent: 60, autoAlpha: 0, filter: "blur(8px)" },
           { yPercent: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1, ease: "power3.out", stagger: 0.06 }, 0.75)
         // пролёт сквозь знак
-        .to([".intro__text", ".intro__glow"], { autoAlpha: 0, y: -10, duration: 0.45, ease: "sine.in" }, REVEAL - 0.45)
-        .set(".intro__logo", { autoAlpha: 0 }, REVEAL)
+        .to([".intro__text", ".intro__glow"], { autoAlpha: 0, duration: 0.45, ease: "sine.in" }, REVEAL - 0.6)
+        .to(".intro__logo", { y: () => `+=${toCenter()}`, duration: 0.6, ease: "power2.inOut" }, REVEAL - 0.6)
+        // знак не пропадает рывком, а растворяется, пока окно под ним начинает расти
+        .to(".intro__logo", { autoAlpha: 0, scale: 1.12, duration: 0.45, ease: "power1.in" }, REVEAL)
         .add(markReady, REVEAL)
         // дыра стартует ровно в размер знака, поэтому знак будто превращается в окно
         .fromTo(".intro__curtain", { "--hole": () => `${logoWidth()}px` }, { "--hole": () => `${logoWidth() * 90}px`, duration: 1.3, ease: "power4.in", immediateRender: false }, REVEAL)
         .to(".intro__curtain", { autoAlpha: 0, duration: 0.25, ease: "sine.out" }, REVEAL + 1.1);
 
-      const skip = () => { if (tl.time() < REVEAL - 0.45) tl.seek(REVEAL - 0.45); };
+      const skip = () => { if (tl.time() < REVEAL - 0.6) tl.seek(REVEAL - 0.6); };
       const onKey = (e) => { if (["Escape", " ", "Enter"].includes(e.key)) skip(); };
       el.addEventListener("click", skip);
       window.addEventListener("keydown", onKey);
