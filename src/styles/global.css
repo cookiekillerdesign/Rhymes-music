@@ -1001,4 +1001,61 @@ html.lenis, html.lenis body { height: auto; }
   .cinema__play { padding: 0 4px; background: var(--accent); }
   .cinema__play svg { background: transparent; color: #000; }
 }
-.page--videos .cinema { padding-top: 0; }
+
+/* ---------- Страница «Видео»: сетка ---------- */
+.vpage { padding-bottom: clamp(80px, 10vw, 160px); }
+.vpage__head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px; margin-bottom: clamp(32px, 4vw, 64px); }
+.vpage__tools { display: flex; align-items: center; gap: 20px; min-width: min(340px, 100%); }
+.vgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 44px) clamp(14px, 1.6vw, 24px); }
+.vtile { animation: vtile-in .8s var(--ease) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes vtile-in { from { opacity: 0; transform: translateY(28px); } }
+.vtile--lead { grid-column: span 2; grid-row: span 2; }
+.vtile__btn { display: grid; gap: 14px; width: 100%; height: 100%; text-align: left; }
+.vtile__media { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--panel); isolation: isolate; }
+.vtile--lead .vtile__media { aspect-ratio: auto; height: 100%; min-height: 100%; }
+.vtile__media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); pointer-events: none; }
+.vtile__media .vthumb { position: absolute; inset: 0; filter: brightness(.82) saturate(.9); transition: transform 1s var(--ease), filter .5s; }
+.vtile__btn:hover .vthumb, .vtile__btn:focus-visible .vthumb { transform: scale(1.06); filter: brightness(1) saturate(1.1); }
+.vtile__shade { position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.7)); opacity: .6; transition: opacity .4s; }
+.vtile__btn:hover .vtile__shade { opacity: 1; }
+.vtile__btn::before { content: ""; position: absolute; inset: -30px; z-index: -1; border-radius: 40px; pointer-events: none;
+  background: radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--c1) 45%, transparent), transparent 70%); filter: blur(30px); opacity: 0; transition: opacity .6s; }
+.vtile { position: relative; }
+.vtile__btn { position: relative; }
+.vtile__btn:hover::before { opacity: 1; }
+.vtile__badge { position: absolute; left: 12px; top: 12px; }
+.vtile__play { position: absolute; right: 14px; bottom: 14px; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; transform: scale(.7); opacity: 0; transition: transform .45s var(--ease), opacity .3s; }
+.vtile__btn:hover .vtile__play, .vtile__btn:focus-visible .vtile__play, .vtile--lead .vtile__play { transform: none; opacity: 1; }
+.vtile--lead .vtile__play { width: 76px; height: 76px; right: clamp(20px, 3vw, 40px); bottom: clamp(20px, 3vw, 40px); }
+.vtile__over { position: absolute; left: clamp(20px, 3vw, 40px); right: 140px; bottom: clamp(20px, 3vw, 40px); display: grid; gap: 8px; }
+.vtile--lead .vtile__shade { opacity: 1; background: linear-gradient(transparent 35%, rgba(0,0,0,.85)); }
+.vtile__kicker { font: 700 13px/1 var(--display); color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
+.vtile__big { font: 800 clamp(30px, 4.2vw, 76px)/.98 var(--display); text-transform: uppercase; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.vtile__meta { display: grid; gap: 4px; }
+.vtile__meta b { font-weight: 700; font-size: 17px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color .3s; }
+.vtile__btn:hover .vtile__meta b { color: var(--accent); }
+.vtile__meta span { color: var(--mute); font-size: 14px; }
+@media (max-width: 1000px) { .vgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vtile--lead { grid-row: auto; } .vtile--lead .vtile__media { aspect-ratio: 16 / 9; height: auto; } }
+@media (max-width: 600px) {
+  .vgrid { grid-template-columns: 1fr; }
+  .vtile--lead { grid-column: auto; }
+  .vtile__over { right: 20px; bottom: 84px; }
+  .vtile--lead .vtile__play { width: 56px; height: 56px; }
+  .vtile__play { opacity: 1; transform: none; width: 40px; height: 40px; }
+}
+
+/* Плеер поверх страницы */
+.vbox { position: fixed; inset: 0; z-index: 180; display: grid; place-items: center; padding: clamp(12px, 3vw, 48px); background: rgba(0,0,0,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: vbox-in .35s var(--ease); outline: 0; }
+@keyframes vbox-in { from { opacity: 0; } }
+.vbox__inner { width: min(1280px, 100%); display: grid; gap: 16px; animation: vbox-up .5s var(--ease); }
+@keyframes vbox-up { from { transform: translateY(24px) scale(.98); opacity: 0; } }
+.vbox__frame { position: relative; aspect-ratio: 16 / 9; max-height: calc(100svh - 140px); margin: 0 auto; width: 100%; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 40px 140px rgba(0,0,0,.8); }
+.vbox__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vbox__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.vbox__meta { display: grid; gap: 2px; min-width: 0; }
+.vbox__meta b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vbox__meta a { color: var(--mute); font-size: 14px; }
+.vbox__meta a:hover { color: var(--fg); }
+.vbox__ctrl { display: flex; align-items: center; gap: 4px; flex: none; }
+.vbox__count { color: var(--mute); font-size: 14px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .vtile, .vbox, .vbox__inner { animation: none; } }

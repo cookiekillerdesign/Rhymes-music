@@ -15,7 +15,7 @@ const isNew = (v) => Boolean(v.published_at) && Date.now() - new Date(v.publishe
 const pad2 = (n) => String(n).padStart(2, "0");
 
 /* Превью клипа; если YouTube не отдал картинку — градиент в палитре артиста */
-function Thumb({ v, hq = false, palette }) {
+export function Thumb({ v, hq = false, palette }) {
   const [src, setSrc] = useState(thumb(v.id, hq));
   const [failed, setFailed] = useState(false);
   if (failed) return <span className="vthumb vthumb--empty" style={{ "--c1": palette[0], "--c2": palette[1] }} aria-hidden="true" />;
