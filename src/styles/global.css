@@ -1241,17 +1241,48 @@ html.lenis, html.lenis body { height: auto; }
 .gift__text { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.5; }
 .gift__text a { color: var(--fg); border-bottom: 1px solid var(--line-strong); transition: color .25s, border-color .25s; }
 .gift__text a:hover { color: var(--accent); border-color: var(--accent); }
-.gift__by { display: inline-flex; align-items: center; gap: 14px; padding: 10px 18px 10px 16px; border-radius: 14px; border: 1px solid var(--line); transition: border-color .4s, background .4s, transform .4s var(--ease); }
-.gift__by:hover { border-color: rgba(245, 134, 52, .6); background: rgba(245, 134, 52, .08); transform: translateY(-2px); }
-.gift__made { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .1em; }
-.gift__logo { display: block; width: 150px; }
+.gift__by {
+  --mx: 50%; --my: 50%;
+  position: relative; display: inline-flex; align-items: center; gap: 16px; padding: 12px 22px 12px 18px; border-radius: 16px; isolation: isolate; overflow: hidden;
+  border: 1px solid rgba(245, 134, 52, .28); background: #0e0c0b;
+  transition: border-color .4s, transform .5s var(--ease), box-shadow .5s;
+}
+/* свечение под курсором */
+.gift__by::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(160px circle at var(--mx) var(--my), rgba(245, 134, 52, .32), transparent 70%); opacity: 0; transition: opacity .4s; }
+/* бегущий блик по рамке */
+.gift__by::after { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--spin, 0deg), transparent 0 70%, #F58634 82%, #ffd23f 88%, transparent 96%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: gift-spin 4s linear infinite; opacity: .8; }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes gift-spin { to { --spin: 360deg; } }
+.gift__by:hover { border-color: rgba(245, 134, 52, .7); transform: translateY(-3px); box-shadow: 0 18px 50px -12px rgba(245, 134, 52, .45); }
+.gift__by:hover::before { opacity: 1; }
+
+.gift__made { position: relative; display: grid; height: 16px; overflow: hidden; font-size: 12px; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .1em; }
+.gift__made span { grid-area: 1 / 1; transition: transform .5s var(--ease), color .3s; }
+.gift__made span + span { transform: translateY(110%); color: #F58634; }
+.gift__by:hover .gift__made span:first-child { transform: translateY(-110%); }
+.gift__by:hover .gift__made span + span { transform: none; }
+
+.gift__logo { position: relative; display: block; width: 160px; }
 .gift__logo svg { display: block; width: 100%; height: auto; overflow: visible; }
-/* Печенька — первые два контура логотипа: крутится и чуть подпрыгивает при наведении */
-.gift__logo svg path:nth-of-type(-n+2) { transform-box: view-box; transform-origin: 22px 26px; transition: transform .9s var(--ease); }
-.gift__by:hover .gift__logo svg path:nth-of-type(-n+2) { transform: rotate(360deg) scale(1.08); }
-/* Надпись COOKIEKILLER проявляется слева направо при наведении */
-.gift__logo svg path:nth-of-type(n+4) { transition: fill .4s, opacity .4s; }
-.gift__by:hover .gift__logo svg path:nth-of-type(n+4) { fill: #F58634; }
+/* Печенька (два первых контура): огонь всегда мерцает, при наведении — оборот с подскоком */
+.gift__logo svg path:nth-of-type(-n+2) { transform-box: view-box; transform-origin: 22px 26px; animation: gift-flame 2.4s ease-in-out infinite; }
+.gift__by:hover .gift__logo svg path:nth-of-type(-n+2) { animation: gift-flip .9s var(--ease) both, gift-flame 1.2s ease-in-out infinite; }
+@keyframes gift-flame { 0%, 100% { filter: drop-shadow(0 0 2px rgba(245,134,52,.4)); } 50% { filter: drop-shadow(0 0 7px rgba(245,134,52,.9)); } }
+@keyframes gift-flip { 0% { transform: none; } 45% { transform: rotate(200deg) scale(1.22) translateY(-3px); } 100% { transform: rotate(360deg) scale(1.06); } }
+.gift__logo svg path:nth-of-type(n+5) { transition: fill .35s; }
+.gift__by:hover .gift__logo svg path:nth-of-type(n+5) { fill: #fff3e6; }
+/* Крошки разлетаются от печеньки */
+.gift__crumbs { position: absolute; left: calc(22 / 177 * 100%); top: 50%; width: 0; height: 0; pointer-events: none; }
+.gift__crumbs i { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 1px; background: #F58634; opacity: 0; }
+.gift__crumbs i:nth-child(3n) { background: #ffd23f; width: 3px; height: 3px; }
+.gift__by:hover .gift__crumbs i { animation: gift-crumb .8s cubic-bezier(.15,.7,.3,1) var(--t) both; }
+@keyframes gift-crumb {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(4px) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) translateY(10px) scale(.4) rotate(120deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift__by::after, .gift__logo svg path, .gift__by:hover .gift__logo svg path, .gift__by:hover .gift__crumbs i { animation: none; }
+}
 @media (max-width: 800px) {
   .gift { grid-template-columns: 1fr; justify-items: start; padding: 18px; }
 }

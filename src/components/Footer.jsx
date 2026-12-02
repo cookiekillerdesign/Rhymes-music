@@ -24,6 +24,36 @@ const NAV_WORK = [
 /** В футере — три главные почты; все остальные на странице «Контакты» */
 const FOOTER_EMAILS = ["office@rhymesmusic.com", "sales@rhymesmusic.com", "demo@rhymesmusic.com"];
 
+const CRUMBS = Array.from({ length: 10 }, (_, i) => i);
+
+/*
+ * Кнопка автора. За курсором ползёт оранжевое свечение, печенька горит (мерцает огонь),
+ * а при наведении крутится, подпрыгивает и разбрасывает крошки; «Сделано» сменяется
+ * на «Смотреть портфолио».
+ */
+function MadeBy() {
+  const onMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+  return (
+    <a className="gift__by" href="https://cookiekiller.online" target="_blank" rel="noopener noreferrer" aria-label="Сделано cookiekiller.online — портфолио" onPointerMove={onMove}>
+      <span className="gift__made" aria-hidden="true">
+        <span>Сделано</span>
+        <span>Портфолио →</span>
+      </span>
+      <span className="gift__logo" aria-hidden="true">
+        {/* Логотип вставлен разметкой, чтобы печенька могла крутиться отдельно от надписи */}
+        <span dangerouslySetInnerHTML={{ __html: cookiekillerSvg }} />
+        <span className="gift__crumbs">
+          {CRUMBS.map((i) => <i key={i} style={{ "--a": `${i * 36 + (i % 2) * 14}deg`, "--d": `${26 + (i % 3) * 9}px`, "--t": `${i * 18}ms` }} />)}
+        </span>
+      </span>
+    </a>
+  );
+}
+
 export default function Footer() {
   // Ссылки на документы — из админки («Документы», галочка «Ссылка в футере сайта»).
   // Ошибку загрузки не пробрасываем: футер есть на каждой странице
@@ -87,11 +117,7 @@ export default function Footer() {
             Концепт и дизайн в подарок лейблу. Официальный сайт —{" "}
             <a href="https://rhymesmusic.ru" target="_blank" rel="noopener noreferrer">rhymesmusic.ru</a>
           </p>
-          <a className="gift__by" href="https://cookiekiller.online" target="_blank" rel="noopener noreferrer" aria-label="Сделано cookiekiller.online">
-            <span className="gift__made">Сделано</span>
-            {/* Логотип вставлен разметкой, чтобы печенька могла крутиться отдельно от надписи */}
-            <span className="gift__logo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: cookiekillerSvg }} />
-          </a>
+          <MadeBy />
         </aside>
       </div>
     </footer>
