@@ -105,7 +105,7 @@ export default function VideoShowcase({ videos, artists, limit = LIST_LIMIT, tit
             {isNew(current) && <span className="hero__badge">Новый клип</span>}
             <span>{pad2(index + 1)} / {pad2(list.length)}</span>
             {current.published_at && <time dateTime={current.published_at}>{formatDate(current.published_at)}</time>}
-            <Link to={`/artist/${current.slug}#videos`} className="section__link">Все видео {current.artist} <Icon name="arrow" size={16} /></Link>
+            <Link to="/videos" className="section__link">Все видео <Icon name="arrow" size={16} /></Link>
           </div>
         </div>
 
