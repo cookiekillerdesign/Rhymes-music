@@ -6,6 +6,8 @@ const MAGNETIC = "a.btn, button.btn, .soc, .hero-nav__arrows button, .job-row__g
 const INTERACTIVE = "a, button, [role=slider], input, select, textarea, label, .field";
 /** Задержка перед сбросом состояния ховера: проход по щели между элементами не дёргает кольцо */
 const HOVER_RELEASE_MS = 120;
+/** Сколько ждать после последнего события скролла, прежде чем снова показывать подписи */
+const SCROLL_IDLE_MS = 160;
 
 const FOLLOW = 0.2;          // скорость, с которой кольцо догоняет точку
 const FOLLOW_MAGNET = 0.3;
@@ -86,12 +88,12 @@ export default function Cursor() {
       ring.style.borderRadius = getComputedStyle(el).borderRadius === "0px" ? "14px" : "999px";
     };
 
-    const onMove = (e) => {
-      wake();
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      const target = e.target instanceof Element ? e.target : null;
-
+    // Пока страница едет под неподвижной мышью, под курсор «проезжают» карточки, и подпись
+    // «Слушать» мигала бы на каждой. Во время скролла держим простое кольцо, а когда скролл
+    // остановился — один раз смотрим, что под курсором, и показываем подпись уже ровно.
+    let scrolling = false;
+    let scrollTimer = 0;
+    const evaluate = (target) => {
       const text = target?.closest("[data-cursor]")?.dataset.cursor ?? "";
       setHover(text, !text && Boolean(target?.closest(INTERACTIVE)));
 
@@ -104,6 +106,30 @@ export default function Cursor() {
         const r = magnet.getBoundingClientRect();
         magnet.style.translate = `${(mouse.x - r.left - r.width / 2) * PULL.x}px ${(mouse.y - r.top - r.height / 2) * PULL.y}px`;
       }
+    };
+
+    const onMove = (e) => {
+      wake();
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      if (scrolling) return; // синтетические движения во время скролла не трогают состояние
+      evaluate(e.target instanceof Element ? e.target : null);
+    };
+
+    const onScroll = () => {
+      if (!scrolling) {
+        scrolling = true;
+        clearTimeout(hoverTimer);
+        releaseMagnet();
+        applyHover("", false);
+        root.classList.add("is-scrolling");
+      }
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        scrolling = false;
+        root.classList.remove("is-scrolling");
+        if (mouse.x >= 0) evaluate(document.elementFromPoint(mouse.x, mouse.y));
+      }, SCROLL_IDLE_MS);
     };
 
     const tick = () => {
@@ -147,7 +173,7 @@ export default function Cursor() {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("pointerup", onUp);
-    window.addEventListener("scroll", releaseMagnet, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     document.addEventListener("pointerenter", onEnter);
     frame = requestAnimationFrame(tick);
@@ -159,7 +185,8 @@ export default function Cursor() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("scroll", releaseMagnet);
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(scrollTimer);
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("pointerenter", onEnter);
       html.classList.remove("has-cursor");

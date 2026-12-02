@@ -7,9 +7,13 @@ import { getLenis, prefersReducedMotion } from "../lib/scroll";
 const SEEN_KEY = "rm-intro-seen";
 const TEXT = "Создаём музыкальную индустрию в России с 2011 года";
 
-/** Лоадер — один раз за сессию, только на первом заходе и не для тех, кто просит меньше движения */
+/** Лоадер — один раз за сессию, только при первом заходе на главную и не для тех, кто просит меньше движения */
 export function shouldShowPreloader() {
   if (typeof window === "undefined" || prefersReducedMotion()) return false;
+  // Только при входе на главную: по прямой ссылке на артиста, релизы и т. п. человек сразу видит страницу.
+  // В превью-артефакте путь всегда «/», а страницу артиста задаёт #slug.
+  const onHome = import.meta.env.MODE === "artifact" ? !window.location.hash : window.location.pathname === "/";
+  if (!onHome) return false;
   try { return sessionStorage.getItem(SEEN_KEY) !== "1"; } catch { return true; }
 }
 
