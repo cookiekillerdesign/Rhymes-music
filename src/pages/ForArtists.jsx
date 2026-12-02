@@ -1,3 +1,4 @@
+import Services from "../components/Services";
 import { useId, useState } from "react";
 import { RevealTitle, CountUp } from "../components/Reveal";
 import { submitDemo, isLive } from "../lib/api";
@@ -76,6 +77,8 @@ export default function ForArtists() {
           ))}
         </ol>
       </section>
+
+      <Services title={["Что мы даём", "артисту"]} id="services-artists" />
 
       <section className="section" aria-label="Лейбл в цифрах">
         <ul className="facts">

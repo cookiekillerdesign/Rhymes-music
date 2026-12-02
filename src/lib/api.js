@@ -113,6 +113,28 @@ export async function getReleases() {
   return uniqueReleases(sortReleasesNewestFirst(rows.filter((r) => visible.has(r.artist_slug)).map((r) => ({ ...mapRelease(r), slug: r.artist_slug }))));
 }
 
+/**
+ * Клипы всех видимых артистов, от новых к старым. Пополняются сами: sync-catalog
+ * по расписанию забирает свежие ролики с YouTube-каналов артистов и лейбла.
+ * Локально (без базы) дат нет — чередуем артистов, чтобы лента не была одноцветной.
+ */
+export async function getVideos() {
+  const artists = await getArtists();
+  const name = new Map(artists.map((a) => [a.slug, a.name]));
+  if (!isLive) {
+    const lists = ARTISTS.filter((a) => a.videos?.length).map((a) => a.videos.map((v) => ({ ...v, slug: a.slug, artist: a.name, published_at: v.published_at ?? null })));
+    const out = [];
+    for (let i = 0; lists.some((l) => l[i]); i++) lists.forEach((l) => l[i] && out.push(l[i]));
+    return out;
+  }
+  const rows = await cached("videos", () => from("videos", (q) => q.eq("hidden", false).order("sort")));
+  const seen = new Set();
+  return [...rows]
+    .filter((v) => name.has(v.artist_slug) && !seen.has(v.youtube_id) && seen.add(v.youtube_id))
+    .sort(byPublishedDesc)
+    .map((v) => ({ id: v.youtube_id, title: v.title, slug: v.artist_slug, artist: name.get(v.artist_slug), published_at: v.published_at }));
+}
+
 /** Документы без базы: тексты из LEGAL_PAGES и файлы из DOCUMENTS — в том же виде, что из таблицы pages */
 const LOCAL_PAGES = [
   ...LEGAL_PAGES.map((p) => ({ ...p, kind: "text", file_url: null, show_in_footer: true })),

@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Marquee from "../components/Marquee";
+import Services from "../components/Services";
+import VideoShowcase from "../components/VideoShowcase";
 import { useQuery } from "../lib/useQuery";
-import { getArtists, getChart, getLabel, getReleases } from "../lib/api";
+import { getArtists, getChart, getLabel, getReleases, getVideos } from "../lib/api";
 import { usePlayer } from "../components/Player";
 import ArtistIndex from "../components/ArtistIndex";
 import TrackList from "../components/TrackList";
@@ -216,6 +218,8 @@ export default function Home() {
   const releases = useQuery(getReleases, [], { refreshOnFocus: true });
   const chart = useQuery(getChart, []);
   const label = useQuery(getLabel, []);
+  // Клипы обновляются так же, как релизы: при возвращении на вкладку спустя 5+ минут
+  const videos = useQuery(getVideos, [], { refreshOnFocus: true, throwOnError: false });
   const [fullChart, setFullChart] = useState(false);
   // Релизы уже отсортированы от новых к старым (getReleases): первый экран — самые свежие
   const featured = useMemo(() => (releases.data ?? []).slice(0, HERO_RELEASES), [releases.data]);
@@ -256,6 +260,8 @@ export default function Home() {
         <ReleaseGrid releases={releases.data.slice(0, RAIL_RELEASES)} artists={artists.data} rail more />
       </section>
 
+      {videos.data && <VideoShowcase videos={videos.data} artists={artists.data} />}
+
       <section className="section wrap label-facts" aria-labelledby="h-label">
         <div className="section__head">
           <RevealTitle className="h-xl" as="h2">{["С 2011 года"]}</RevealTitle>
@@ -267,6 +273,8 @@ export default function Home() {
           ))}
         </ul>
       </section>
+
+      <Services />
 
       <section className="section wrap doors" aria-label="Работа с лейблом">
         <Link to="/booking" className="door" data-cursor="Перейти">
