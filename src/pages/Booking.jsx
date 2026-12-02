@@ -20,7 +20,7 @@ export default function Booking() {
   return (
     <main className="page wrap">
       <header className="page__head">
-        <RevealTitle as="h1" className="h-xxl">{["Организаторам", "и брендам"]}</RevealTitle>
+        <RevealTitle as="h1" className="h-xl">{["Организаторам", "и брендам"]}</RevealTitle>
         <p className="section__lead">Концерты, фестивали, клубные шоу, частные события и интеграции. {tour?.facts.join(". ")}.</p>
       </header>
 
