@@ -26,7 +26,21 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       target: "es2019",
-      outDir: mode === "artifact" ? "dist-artifact" : "dist"
+      outDir: mode === "artifact" ? "dist-artifact" : "dist",
+      // Библиотеки — отдельными чанками: они меняются редко и остаются в кэше браузера
+      // между деплоями, а главный файл сайта становится в разы легче.
+      // В превью-артефакте всё и так склеивается в один HTML.
+      rollupOptions: mode === "artifact" ? {} : {
+        output: {
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return undefined;
+            if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run)[\\/]/.test(id)) return "react";
+            if (id.includes("@supabase")) return "supabase";
+            if (/[\\/]node_modules[\\/](gsap|lenis)[\\/]/.test(id)) return "motion";
+            return undefined;
+          }
+        }
+      }
     }
   };
 });

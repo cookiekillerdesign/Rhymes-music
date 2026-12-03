@@ -1282,3 +1282,6 @@ html.lenis, html.lenis body { height: auto; }
   .gift { grid-template-columns: 1fr; justify-items: start; padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .gift__by:hover .gift__logo svg path { transform: none; } }
+
+/* Свечение карточек видео выходит за края сетки: на телефоне это давало горизонтальный скролл */
+.vpage { overflow-x: clip; }

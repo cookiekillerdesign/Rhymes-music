@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LogoMark } from "./Logo";
-import { prefersReducedMotion, scrollToTarget, waitForHash } from "../lib/scroll";
+import { prefersReducedMotion, scrollToTarget, waitForHash, waitForStableLayout } from "../lib/scroll";
 
 /*
  * Занавес между страницами: чёрная панель со знаком накрывает экран,
@@ -12,8 +12,17 @@ import { prefersReducedMotion, scrollToTarget, waitForHash } from "../lib/scroll
 /** Прокрутка к якорю, когда нужный элемент появится (до 2 с) */
 async function scrollToHash(hash) {
   const el = await waitForHash(hash);
-  if (el) scrollToTarget(el);
+  if (!el) return;
+  await waitForStableLayout();
+  ScrollTrigger.refresh();
+  // Цель могла сместиться, пока ждали: берём элемент заново
+  scrollToTarget(document.getElementById(el.id) ?? el);
 }
+
+/** Описание из index.html: страницы артистов меняют его на своё, остальные возвращают общее */
+const DEFAULT_DESCRIPTION = typeof document !== "undefined"
+  ? document.querySelector('meta[name="description"]')?.getAttribute("content") ?? ""
+  : "";
 
 /** После смены страницы переносим фокус в начало контента: скринридер и клавиатура начинают с новой страницы */
 function focusContent() {
@@ -35,8 +44,13 @@ export default function PageTransition({ children }) {
     const swap = () => {
       setShown(location);
       requestAnimationFrame(() => {
-        scrollToTarget(0, { immediate: true, offset: 0 });
+        // ScrollTrigger при пересчёте возвращает позицию, запомненную на старой странице:
+        // после нативного скролла (палец на телефоне) новая страница открывалась не сверху.
+        // Стираем эту память, пересчитываем триггеры и только потом едем наверх.
+        ScrollTrigger.clearScrollMemory("manual");
         ScrollTrigger.refresh();
+        scrollToTarget(0, { immediate: true, offset: 0 });
+        ScrollTrigger.update();
         focusContent();
         if (location.hash) scrollToHash(location.hash);
       });
@@ -61,6 +75,8 @@ export default function PageTransition({ children }) {
   useEffect(() => {
     const titles = { "/": "Rhymes Music", "/artists": "Артисты", "/releases": "Релизы", "/videos": "Видео", "/concerts": "Концерты", "/contacts": "Контакты", "/merch": "Мерч", "/for-artists": "Артистам", "/team": "Команда", "/jobs": "Вакансии", "/legal": "Документы", "/booking": "Организаторам" };
     if (titles[shown.pathname]) document.title = shown.pathname === "/" ? "Rhymes Music" : `${titles[shown.pathname]} — Rhymes Music`;
+    // Страницы с собственным описанием (артист, вещь, вакансия) выставят его сами после этого эффекта
+    document.querySelector('meta[name="description"]')?.setAttribute("content", DEFAULT_DESCRIPTION);
   }, [shown]);
 
   return (

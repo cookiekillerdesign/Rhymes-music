@@ -1,3 +1,4 @@
+import { useId } from "react";
 /*
  * Флаги языков — SVG, а не эмодзи: эмодзи-флаги на Windows показываются буквами «RU», «GB».
  * Упрощённые, но узнаваемые; 3:2, скруглённые углы.
@@ -35,11 +36,14 @@ const FLAGS = {
 };
 
 export default function Flag({ code, className = "" }) {
+  // Флаг рисуется в переключателе языка дважды (кнопка и список): одинаковый id у clipPath
+  // ломает отрисовку в Safari и Firefox, поэтому id уникален для каждого экземпляра
+  const clipId = `flag-${code}-${useId().replace(/:/g, "")}`;
   if (!FLAGS[code]) return null;
   return (
     <svg className={`flag ${className}`} viewBox="0 0 30 20" width="21" height="14" aria-hidden="true">
-      <clipPath id={`flag-${code}`}><rect width="30" height="20" rx="3" /></clipPath>
-      <g clipPath={`url(#flag-${code})`}>{FLAGS[code]}</g>
+      <clipPath id={clipId}><rect width="30" height="20" rx="3" /></clipPath>
+      <g clipPath={`url(#${clipId})`}>{FLAGS[code]}</g>
     </svg>
   );
 }
