@@ -333,10 +333,16 @@ returns text
 language sql
 stable
 as $$
+  -- Первый адрес в X-Forwarded-For присылает сам клиент: подставляя каждый раз новый,
+  -- он обходил лимит. Берём адрес, который выставляет прокси Supabase (Cloudflare),
+  -- а при его отсутствии — последний адрес цепочки, добавленный нашим прокси.
+  with h as (select nullif(current_setting('request.headers', true), '')::json as j)
   select md5(coalesce(
-    split_part(nullif(current_setting('request.headers', true), '')::json ->> 'x-forwarded-for', ',', 1),
+    nullif(trim(h.j ->> 'cf-connecting-ip'), ''),
+    nullif(trim(h.j ->> 'x-real-ip'), ''),
+    nullif(trim(reverse(split_part(reverse(h.j ->> 'x-forwarded-for'), ',', 1))), ''),
     'unknown'
-  ) || current_database());
+  ) || current_database()) from h;
 $$;
 
 create or replace function public.enforce_rate_limit()
@@ -477,8 +483,8 @@ begin
     delete from backstage_access where scope = p_scope;   -- артист вернётся к общему паролю
     return;
   end if;
-  if char_length(p_password) < 6 or char_length(p_password) > 200 then
-    raise exception 'password length' using errcode = '22023', hint = 'Пароль — от 6 до 200 символов';
+  if char_length(p_password) < 10 or char_length(p_password) > 200 then
+    raise exception 'password length' using errcode = '22023', hint = 'Пароль — от 10 до 200 символов';
   end if;
   insert into backstage_access (scope, password_hash) values (p_scope, extensions.crypt(p_password, extensions.gen_salt('bf', 10)))
   on conflict (scope) do update set password_hash = excluded.password_hash, updated_at = now();
@@ -844,3 +850,53 @@ on conflict (slug) do nothing;
 commit;
 
 select 'Готово' as status, (select count(*) from merch) as merch, (select count(*) from pages) as pages;
+
+-- ---------------------------------------------------------------------------
+-- 13. Аудит безопасности (декабрь 2026)
+-- ---------------------------------------------------------------------------
+
+-- Анонимная заявка не может сама выставить себе статус, заметку менеджера или дату:
+-- раньше через REST можно было прислать status = 'done' и заявка пряталась из «Новых».
+create or replace function public.sanitize_public_request()
+returns trigger
+language plpgsql
+as $$
+begin
+  if public.is_admin() then return new; end if;
+  new.status := 'new';
+  new.admin_note := null;
+  new.created_at := now();
+  return new;
+end;
+$$;
+drop trigger if exists booking_sanitize on booking_requests;
+create trigger booking_sanitize before insert on booking_requests for each row execute function public.sanitize_public_request();
+drop trigger if exists demo_sanitize on demo_submissions;
+create trigger demo_sanitize before insert on demo_submissions for each row execute function public.sanitize_public_request();
+
+-- Пресс-кит: неудачные попытки считаются ещё и по артисту — перебор с тысячи IP
+-- упирается в общий лимит на пароль этого артиста (проверяет функция backstage)
+alter table backstage_attempts add column if not exists artist_slug text;
+create index if not exists backstage_attempts_slug_idx on backstage_attempts (artist_slug, created_at desc);
+
+-- Счётчик просмотров: не больше 500 разных адресов в день, иначе бот может
+-- раздувать таблицу случайными путями
+create or replace function public.track_view(p_path text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare today date := (now() at time zone 'Europe/Moscow')::date;
+begin
+  if p_path is null or p_path !~ '^/[a-z0-9/_-]{0,120}$' or p_path like '/admin%' then return; end if;
+  if not exists (select 1 from page_views where day = today and path = p_path)
+     and (select count(*) from page_views where day = today) >= 500 then
+    return;
+  end if;
+  insert into page_views (day, path, views) values (today, p_path, 1)
+  on conflict (day, path) do update set views = page_views.views + 1;
+end;
+$$;
+revoke all on function public.track_view(text) from public;
+grant execute on function public.track_view(text) to anon, authenticated;

@@ -10,6 +10,8 @@ var json = (body, status = 200) => Response.json(body, { status, headers: cors }
 var LINK_TTL_S = 30 * 60;
 var MAX_FAILURES = 5;
 var WINDOW_MS = 15 * 6e4;
+var MAX_FAILURES_PER_ARTIST = 30;
+var ARTIST_WINDOW_MS = 60 * 6e4;
 var sha256 = async (s) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 var safeEqual = (a, b) => {
   if (!a || a.length !== b.length) return false;
@@ -17,10 +19,16 @@ var safeEqual = (a, b) => {
   for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return r === 0;
 };
-var clientIp = (req) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+var clientIp = (req) => req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-real-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
 async function recentFailures(db, ipHash) {
   const since = new Date(Date.now() - WINDOW_MS).toISOString();
   const { count, error } = await db.from("backstage_attempts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
+  if (error) throw error;
+  return count ?? 0;
+}
+async function recentArtistFailures(db, slug) {
+  const since = new Date(Date.now() - ARTIST_WINDOW_MS).toISOString();
+  const { count, error } = await db.from("backstage_attempts").select("id", { count: "exact", head: true }).eq("artist_slug", slug).gte("created_at", since);
   if (error) throw error;
   return count ?? 0;
 }
@@ -42,11 +50,11 @@ Deno.serve(async (req) => {
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
     const ipHash = await sha256(`${clientIp(req)}:backstage`);
-    if (await recentFailures(db, ipHash) >= MAX_FAILURES) {
+    if (await recentFailures(db, ipHash) >= MAX_FAILURES || await recentArtistFailures(db, slug) >= MAX_FAILURES_PER_ARTIST) {
       return json({ error: "too many attempts" }, 429);
     }
     if (!await passwordMatches(db, slug, password)) {
-      await db.from("backstage_attempts").insert({ ip_hash: ipHash });
+      await db.from("backstage_attempts").insert({ ip_hash: ipHash, artist_slug: slug });
       await db.from("backstage_attempts").delete().lt("created_at", new Date(Date.now() - 24 * 36e5).toISOString());
       return json({ error: "wrong password" }, 401);
     }

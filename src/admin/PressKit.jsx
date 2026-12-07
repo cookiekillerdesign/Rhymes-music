@@ -47,8 +47,8 @@ export function PasswordForm({ scope, current, onChanged, artistName }) {
       </p>
       <form className="press-pass__row" onSubmit={(e) => { e.preventDefault(); if (value.trim().length >= 6) save(value.trim()); }}>
         <label htmlFor={id} className="cms-visually-hidden">Новый пароль</label>
-        <input id={id} className="adm-search" type={show ? "text" : "password"} autoComplete="new-password" minLength={6} maxLength={200}
-          placeholder={current ? "Новый пароль" : "Пароль, от 6 символов"} value={value} onChange={(e) => setValue(e.target.value)} />
+        <input id={id} className="adm-search" type={show ? "text" : "password"} autoComplete="new-password" minLength={10} maxLength={200}
+          placeholder={current ? "Новый пароль" : "Пароль, от 10 символов"} value={value} onChange={(e) => setValue(e.target.value)} />
         <button type="button" className="adm-btn adm-btn--small" onClick={() => setShow((v) => !v)} aria-pressed={show}>{show ? "Скрыть" : "Показать"}</button>
         <button type="submit" className="adm-btn adm-btn--primary" disabled={state.busy || value.trim().length < 6}>{current ? "Сменить" : "Задать"}</button>
         {!isGlobal && current && <button type="button" className="adm-btn" disabled={state.busy} onClick={() => save("")}>Вернуть общий</button>}
