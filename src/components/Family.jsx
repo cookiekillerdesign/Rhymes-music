@@ -4,7 +4,7 @@ import { ArtistPhoto } from "./Media";
 import { Icon } from "./Icons";
 import { RevealTitle } from "./Reveal";
 
-/* Финал главной: три входа в лейбл — косые панели под углом логотипа, под курсором раскрываются */
+/* Финал главной: три входа в лейбл — косые панели под углом логотипа, под курсором заливаются жёлтым */
 export default function Family({ artists }) {
   return (
     <section className="section family" aria-labelledby="h-family">

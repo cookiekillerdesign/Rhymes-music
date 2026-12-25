@@ -10,7 +10,7 @@
     "seed": "node scripts/seed.mjs",
     "lint": "eslint .",
     "build:artifact": "vite build --mode artifact",
-    "test": "node --test src/admin/fields.test.js src/admin/usage.test.js src/admin/cms/core.test.js src/lib/format.test.js src/lib/fitText.test.js src/lib/markdown.test.js src/admin/metrics.test.js src/lib/seo.test.js src/lib/image.test.js src/lib/discs.test.js",
+    "test": "node --test src/admin/fields.test.js src/admin/usage.test.js src/admin/cms/core.test.js src/lib/format.test.js src/lib/fitText.test.js src/lib/markdown.test.js src/admin/metrics.test.js src/lib/seo.test.js src/lib/image.test.js src/lib/discs.test.js src/lib/wall.test.js",
     "seed:sql": "node scripts/seed-sql.mjs",
     "build:function": "esbuild supabase/functions/sync-catalog/index.ts --bundle --format=esm --platform=neutral --target=es2022 --external:https://* --banner:js=\"// @ts-nocheck\" --outfile=supabase/functions/sync-catalog.bundle.ts && esbuild supabase/functions/backstage/index.ts --bundle --format=esm --platform=neutral --target=es2022 --external:https://* --banner:js=\"// @ts-nocheck\" --outfile=supabase/functions/backstage.bundle.ts",
     "unused": "npx -y -p typescript@5.6.3 -p knip@5.33.3 knip"

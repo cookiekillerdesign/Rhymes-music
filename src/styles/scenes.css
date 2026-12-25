@@ -26,8 +26,11 @@
 }
 .wall::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#000, transparent 14%, transparent 86%, #000); }
 /* Наклон сдвигает края на половину высоты × тангенс: на столько полосы шире экрана с каждой стороны */
-.wall__slope { position: absolute; inset: 0 calc(var(--wall-h) * var(--lean-tan) / -2); display: flex; gap: 6px; transform: skewX(calc(var(--lean) * -1)); }
-.wall__col { flex: 1 1 0; min-width: 0; overflow: clip; transition: flex-grow 0.8s var(--ease); }
+.wall__slope { position: absolute; inset: 0 calc(var(--wall-h) * var(--lean-tan) / -2); transform: skewX(calc(var(--lean) * -1)); }
+/* Полоса сразу свёрстана в раскрытую ширину, лишнее накрывает следующая: при наведении меняется только transform.
+   Чёрный край слева — промежуток между полосами */
+.wall__col { position: absolute; inset: 0 auto 0 0; width: var(--col-w); overflow: clip; border-left: 6px solid #000; background: #000; will-change: transform; transition: transform 0.7s var(--ease); }
+.wall__shift { transform: translate3d(var(--shift), 0, 0); transition: transform 0.7s var(--ease); }
 .wall__track { will-change: transform; }
 .wall__track ul { list-style: none; margin: 0; padding: 0; }
 .wall__cell { height: var(--cell); padding-bottom: 6px; }
@@ -35,23 +38,25 @@
 /* Фото выпрямлено обратно и чуть шире ячейки, чтобы углы не оголялись */
 .wall__photo { position: absolute; inset: 0 calc(var(--cell) * var(--lean-tan) / -2); transform: skewX(var(--lean)); }
 .wall__photo .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+/* Подпись держится левого края видимой части: сдвигается навстречу содержимому */
+.wall__label { position: absolute; inset: auto 0 12px; z-index: 1; transform: translate3d(var(--unshift), 0, 0); transition: transform 0.7s var(--ease); }
 .wall__name {
-  position: absolute; left: 16px; bottom: 12px; z-index: 1; transform: skewX(var(--lean)); transform-origin: 0 100%;
+  display: block; width: max-content; margin-left: 16px; transform: skewX(var(--lean)); transform-origin: 0 100%;
   font: 800 clamp(13px, 1.25vw, 22px)/1.1 var(--display); text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap;
 }
 .wall__cell a::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); }
 .wall__cell a:focus-visible { outline-offset: -4px; }
 @media (hover: hover) {
-  .wall__photo .photo { filter: grayscale(1) contrast(1.06); transition: filter 0.5s; }
-  .wall__col:hover, .wall__col:focus-within { flex-grow: 2.1; }
-  .wall__col:hover .photo, .wall__col:focus-within .photo { filter: none; }
+  /* Без transition у filter: плавная смена фильтра на десятке фото — отдельный проход видеокарты на каждое */
+  .wall__col:not(.is-active) .photo { filter: grayscale(1) contrast(1.06); }
   .wall__cell a:hover .wall__name, .wall__cell a:focus-visible .wall__name { color: var(--accent); }
 }
 @media (max-width: 700px) {
   .wall { --wall-h: min(88svh, 720px); --cell: 46vw; }
-  .wall__slope { gap: 4px; }
+  .wall__col { border-left-width: 4px; }
   .wall__cell { padding-bottom: 4px; }
-  .wall__name { left: 10px; bottom: 9px; }
+  .wall__label { bottom: 9px; }
+  .wall__name { margin-left: 10px; }
 }
 
 /* ---------- Чарт со счётчиком ---------- */
@@ -133,7 +138,7 @@
 /* ---------- Вступай в семью ---------- */
 .family { padding-bottom: clamp(56px, 7vw, 110px); }
 .family__doors { --door-h: clamp(480px, 78svh, 820px); --cut: calc(var(--door-h) * var(--lean-tan)); list-style: none; margin: 0; padding: 0; display: flex; height: var(--door-h); overflow: clip; }
-.entry { position: relative; flex: 1 1 0; min-width: 0; isolation: isolate; color: var(--fg); transition: flex-grow 0.8s var(--ease), color 0.4s; }
+.entry { position: relative; flex: 1 1 0; min-width: 0; isolation: isolate; color: var(--fg); transition: color 0.4s; }
 /* Каждая панель — параллелограмм: заходит на соседнюю ровно на величину скоса */
 .entry__photo { position: absolute; inset: 0 calc(var(--cut) / -2); z-index: -1; overflow: clip; clip-path: polygon(calc(var(--cut) + 3px) 0, 100% 0, calc(100% - var(--cut) - 3px) 100%, 0 100%); background: var(--panel-2); }
 .entry:first-child .entry__photo { left: calc(var(--cut) * -1); }
@@ -154,13 +159,13 @@
 .entry__mail { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px; opacity: 0.75; }
 .entry__mail:hover { opacity: 1; text-decoration: underline; }
 @media (hover: hover) {
-  .entry:hover { flex-grow: 1.35; color: var(--on-accent); }
+  .entry:hover { color: var(--on-accent); }
   .entry:hover .entry__photo::before { transform: none; }
   .entry:hover .entry__cta svg { transform: rotate(45deg); }
 }
 @media (max-width: 900px) {
   .family__doors { --door-h: 380px; --slant: 9vw; height: auto; flex-direction: column; }
-  .entry, .entry:hover { flex: none; min-height: var(--door-h); margin-top: calc(var(--slant) * -1 + 5px); }
+  .entry { flex: none; min-height: var(--door-h); margin-top: calc(var(--slant) * -1 + 5px); }
   .entry:first-child { margin-top: 0; }
   .entry .entry__photo, .entry:first-child .entry__photo, .entry:last-child .entry__photo { inset: 0; clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%); }
   .entry .entry__body, .entry:first-child .entry__body { padding: 0 var(--gutter) calc(var(--slant) + 26px); }

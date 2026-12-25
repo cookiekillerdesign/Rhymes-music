@@ -1,94 +1,125 @@
-import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { ArtistPhoto } from "./Media";
-import { getLenis, prefersReducedMotion } from "../lib/scroll";
+import { getLenis, prefersReducedMotion, scrollToTarget } from "../lib/scroll";
+import { columnOffsets, columnWidth } from "../lib/wall";
 import { useFrameLoop } from "../lib/useFrameLoop";
 
 /*
  * Стена артистов: все фото ростера в косых полосах под углом штриха логотипа.
  * Соседние полосы едут навстречу друг другу и разгоняются от прокрутки страницы.
  * На компьютере полоса под курсором останавливается, раскрывается и становится цветной.
+ * Всё движение — только transform (раскладка — src/lib/wall.js).
  */
 const COLUMNS = [[1100, 7], [700, 5], [0, 3]]; // от какой ширины экрана сколько полос
+const EXPAND = 2.1; // во сколько раз раскрытая полоса шире соседних
 const BASE_SPEED = 0.028; // px за мс
 const SCROLL_BOOST = 0.02; // добавка к скорости за единицу скорости Lenis
 
-const columnsFor = (width) => COLUMNS.find(([min]) => width >= min)[1];
-const subscribe = (onChange) => {
+const HOVER = "(hover: hover)";
+const subscribeSize = (onChange) => {
   addEventListener("resize", onChange);
   return () => removeEventListener("resize", onChange);
 };
+const subscribeHover = (onChange) => {
+  const query = matchMedia(HOVER);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
 
-function Card({ artist, copy = false }) {
+/** Чётные полосы едут вверх, нечётные — вниз */
+const place = (t, i) => { t.el.style.transform = `translate3d(0, ${i % 2 ? t.y - t.half : -t.y}px, 0)`; };
+
+const Card = memo(function Card({ artist, copy = false }) {
   return (
     <li className="wall__cell">
       <Link to={`/artist/${artist.slug}`} style={{ "--c1": artist.palette[0] }} tabIndex={copy ? -1 : undefined} draggable="false">
-        <span className="wall__photo"><ArtistPhoto artist={artist} alt="" sizes="(max-width: 700px) 60vw, 30vw" /></span>
-        <b className="wall__name">{artist.name}</b>
+        <span className="wall__photo"><ArtistPhoto artist={artist} alt="" sizes="(max-width: 700px) 60vw, 40vw" /></span>
+        <span className="wall__label"><b className="wall__name">{artist.name}</b></span>
       </Link>
     </li>
   );
-}
+});
 
 export default function ArtistWall({ artists }) {
   const root = useRef(null);
-  const count = useSyncExternalStore(subscribe, () => columnsFor(innerWidth));
+  const count = useSyncExternalStore(subscribeSize, () => COLUMNS.find(([min]) => innerWidth >= min)[1]);
+  const canHover = useSyncExternalStore(subscribeHover, () => matchMedia(HOVER).matches);
+  const ratio = canHover ? EXPAND : 1;
+  const [active, setActive] = useState(-1);
   const columns = useMemo(
     () => Array.from({ length: count }, (_, i) => artists.filter((_a, k) => k % count === i)),
     [artists, count]
   );
-  /** Состояние полос живёт вне React: меняется каждый кадр */
-  const state = useRef([]);
+
+  /** Движение полос живёт вне React: меняется каждый кадр. half — высота одной копии списка */
+  const tracks = useRef([]);
+  const activeRef = useRef(-1);
+  activeRef.current = active;
+
+  useEffect(() => {
+    const els = [...root.current.querySelectorAll(".wall__track")];
+    tracks.current = els.map((el) => ({ el, half: 0, y: 0, speed: BASE_SPEED }));
+    // Высоту узнаём один раз на размер, а не читаем из вёрстки в каждом кадре
+    const ro = new ResizeObserver(() => tracks.current.forEach((t) => { t.half = t.el.offsetHeight / 2; }));
+    els.forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, [columns]);
 
   const draw = useCallback((dt) => {
     const boost = Math.abs(getLenis()?.velocity || 0) * SCROLL_BOOST;
-    root.current.querySelectorAll(".wall__track").forEach((track, i) => {
-      const s = (state.current[i] ??= { y: 0, speed: BASE_SPEED, held: false });
-      const half = track.scrollHeight / 2;
-      if (!half) return;
+    tracks.current.forEach((t, i) => {
+      if (!t.half) return;
       // Полоса не встаёт рывком, а плавно тормозит под курсором
-      s.speed += ((s.held ? 0 : BASE_SPEED + boost) - s.speed) * Math.min(1, dt * 0.008);
-      s.y = (((s.y + s.speed * dt) % half) + half) % half;
-      const y = i % 2 ? s.y - half : -s.y;
-      track.style.transform = `translate3d(0, ${y}px, 0)`;
+      t.speed += ((i === activeRef.current ? 0 : BASE_SPEED + boost) - t.speed) * Math.min(1, dt * 0.008);
+      t.y = (t.y + t.speed * dt) % t.half;
+      place(t, i);
     });
   }, []);
   useFrameLoop(root, draw, !prefersReducedMotion());
 
-  const hold = (i, held) => { (state.current[i] ??= { y: 0, speed: BASE_SPEED, held }).held = held; };
-
   /** Фокус с клавиатуры: карточка может быть за краем полосы — ставим её в середину */
   const onFocus = (i, e) => {
-    hold(i, true);
     if (!e.target.matches(":focus-visible")) return;
+    setActive(i);
+    const t = tracks.current[i];
+    if (!t?.half) return;
     const cell = e.target.closest(".wall__cell");
-    const track = cell.parentElement;
-    const half = track.scrollHeight / 2;
     const offset = cell.offsetTop - (root.current.clientHeight - cell.offsetHeight) / 2;
-    const y = i % 2 ? half - offset : offset;
-    state.current[i].y = ((y % half) + half) % half;
-    state.current[i].speed = 0;
+    const y = i % 2 ? t.half - offset : offset;
+    // В пределах первой копии списка: ссылки во второй (aria-hidden) клавиатуре недоступны
+    t.y = Math.min(Math.max(y, 0), t.half - 1);
+    t.speed = 0;
+    place(t, i);
+    // Браузер уже прокрутил страницу туда, где карточка была до сдвига полосы, — возвращаем стену в центр экрана
+    const wall = root.current;
+    requestAnimationFrame(() => scrollToTarget(wall, { immediate: true, offset: (wall.clientHeight - innerHeight) / 2 }));
   };
 
   return (
-    <div className="wall" ref={root}>
-      <div className="wall__slope">
-        {columns.map((list, i) => (
-          <div
-            key={`${count}-${i}`}
-            className="wall__col"
-            onPointerEnter={(e) => e.pointerType === "mouse" && hold(i, true)}
-            onPointerLeave={() => hold(i, false)}
-            onFocus={(e) => onFocus(i, e)}
-            onBlur={() => hold(i, false)}
-          >
-            {/* Список дважды: когда первая половина уехала, вторая стоит на её месте */}
-            <div className="wall__track">
-              <ul>{list.map((a) => <Card key={a.slug} artist={a} />)}</ul>
-              <ul aria-hidden="true">{list.map((a) => <Card key={a.slug} artist={a} copy />)}</ul>
+    <div className="wall" ref={root} onPointerLeave={() => setActive(-1)}>
+      <div className="wall__slope" style={{ "--col-w": `${columnWidth(count, ratio) * 100}%` }}>
+        {columns.map((list, i) => {
+          const { x, shift } = columnOffsets(i, count, ratio, active);
+          return (
+            <div
+              key={`${count}-${i}`}
+              className={`wall__col ${active === i ? "is-active" : ""}`}
+              style={{ transform: `translate3d(${x}%, 0, 0)`, "--shift": `${shift}%`, "--unshift": `${-shift}%` }}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
+              onFocus={(e) => onFocus(i, e)}
+              onBlur={() => setActive(-1)}
+            >
+              <div className="wall__shift">
+                {/* Список дважды: когда первая половина уехала, вторая стоит на её месте */}
+                <div className="wall__track">
+                  <ul>{list.map((a) => <Card key={a.slug} artist={a} />)}</ul>
+                  <ul aria-hidden="true">{list.map((a) => <Card key={a.slug} artist={a} copy />)}</ul>
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
