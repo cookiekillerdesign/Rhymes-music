@@ -4,12 +4,6 @@
    ========================================================= */
 :root { --lean: 21.3deg; --lean-tan: 0.39; }
 
-/* Косые линии за всем сайтом, как на rhymesmusic.com */
-.beams {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: repeating-linear-gradient(calc(90deg + var(--lean)), transparent 0 calc(clamp(120px, 15vw, 260px) - 1px), rgba(244, 244, 242, 0.09) calc(clamp(120px, 15vw, 260px) - 1px) clamp(120px, 15vw, 260px));
-}
-
 /* Готовый HTML до запуска React: не мелькает при обычной загрузке,
    но появляется, если скрипт не загрузился */
 .prerender { max-width: 760px; margin: 0 auto; padding: 48px 20px; opacity: 0; animation: prerender-in 0.3s 4s forwards; }
