@@ -27,7 +27,7 @@ export default function ReleaseGrid({ releases, artists, rail = false, more = fa
         return (
           <li key={itemKey(r)} className={`release ${current ? "is-current" : ""}`}>
             <button className="release__art" data-cursor={current && player.playing ? "Пауза" : "Слушать"} onClick={() => player.play(r, playable)} aria-label={`Слушать ${r.title}`}>
-              <Cover src={r.cover} alt="" />
+              <Cover src={r.cover} alt={`Обложка: ${r.title}, ${r.artists}`} width={500} />
               <span className="release__play"><Icon name={current && player.playing ? "pause" : "play"} size={22} /></span>
             </button>
             <div className="release__meta">

@@ -6,6 +6,8 @@ import { formatPrice, MERCH_STATUS, safeUrl } from "../lib/format";
 import MerchCard from "../components/MerchCard";
 import { ArtistPhoto } from "../components/Media";
 import { Icon } from "../components/Icons";
+import { merchSeo } from "../lib/seo";
+import { useSeo } from "../lib/useSeo";
 import NotFound from "./NotFound";
 
 /*
@@ -23,7 +25,7 @@ export default function MerchItem() {
   const [size, setSize] = useState(null);
 
   useEffect(() => { setShown(0); setSize(null); }, [id]);
-  useEffect(() => { if (item) document.title = `${item.title} — мерч Rhymes Music`; }, [item]);
+  useSeo(item ? merchSeo(item, artist) : null);
 
   if (merch.loading || artists.loading) return <main className="page wrap"><div className="page-loading" /></main>;
   if (!item) return <NotFound />;
@@ -109,7 +111,7 @@ export default function MerchItem() {
 
           {artist && (
             <Link to={`/artist/${artist.slug}`} className="mitem__artist">
-              <span className="mitem__avatar"><ArtistPhoto artist={artist} /></span>
+              <span className="mitem__avatar"><ArtistPhoto artist={artist} sizes="64px" alt="" /></span>
               <span><small>Артист</small><b>{artist.name}</b></span>
               <Icon name="arrow" size={18} />
             </Link>

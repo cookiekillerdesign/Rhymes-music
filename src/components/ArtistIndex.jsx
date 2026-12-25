@@ -82,7 +82,7 @@ export default function ArtistIndex({ artists, defaultView = "list", showToggle 
           {artists.map((a) => (
             <li key={a.slug}>
               <Link to={`/artist/${a.slug}`} className="acard" data-cursor="Открыть" style={{ "--c1": a.palette[0] }}>
-                <ArtistPhoto artist={a} />
+                <ArtistPhoto artist={a} sizes="320px" alt="" />
                 <span className="acard__name">{a.name}</span>
               </Link>
             </li>
@@ -93,7 +93,7 @@ export default function ArtistIndex({ artists, defaultView = "list", showToggle 
       <div className={`floater ${hover ? "is-on" : ""}`} ref={floater} aria-hidden="true">
         {artists.filter((a) => seen.has(a.slug)).map((a) => (
           <div key={a.slug} className={`floater__item ${hover?.slug === a.slug ? "is-on" : ""}`}>
-            <ArtistPhoto artist={a} />
+            <ArtistPhoto artist={a} sizes="(max-width: 700px) 50vw, 320px" />
           </div>
         ))}
       </div>

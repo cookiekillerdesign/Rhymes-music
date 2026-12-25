@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LogoMark } from "./Logo";
+import { STATIC_SEO } from "../lib/seo";
+import { applySeo } from "../lib/useSeo";
 import { prefersReducedMotion, scrollToTarget, waitForHash, waitForStableLayout } from "../lib/scroll";
 
 /*
@@ -18,11 +20,6 @@ async function scrollToHash(hash) {
   // Цель могла сместиться, пока ждали: берём элемент заново
   scrollToTarget(document.getElementById(el.id) ?? el);
 }
-
-/** Описание из index.html: страницы артистов меняют его на своё, остальные возвращают общее */
-const DEFAULT_DESCRIPTION = typeof document !== "undefined"
-  ? document.querySelector('meta[name="description"]')?.getAttribute("content") ?? ""
-  : "";
 
 /** После смены страницы переносим фокус в начало контента: скринридер и клавиатура начинают с новой страницы */
 function focusContent() {
@@ -73,10 +70,9 @@ export default function PageTransition({ children }) {
   }, [location]);
 
   useEffect(() => {
-    const titles = { "/": "Rhymes Music", "/artists": "Артисты", "/releases": "Релизы", "/videos": "Видео", "/concerts": "Концерты", "/contacts": "Контакты", "/merch": "Мерч", "/for-artists": "Артистам", "/team": "Команда", "/jobs": "Вакансии", "/legal": "Документы", "/booking": "Организаторам" };
-    if (titles[shown.pathname]) document.title = shown.pathname === "/" ? "Rhymes Music" : `${titles[shown.pathname]} — Rhymes Music`;
-    // Страницы с собственным описанием (артист, вещь, вакансия) выставят его сами после этого эффекта
-    document.querySelector('meta[name="description"]')?.setAttribute("content", DEFAULT_DESCRIPTION);
+    // Артист, вещь и вакансия выставят своё, когда загрузят данные (useSeo)
+    const seo = STATIC_SEO[shown.pathname.replace(/(.)\/+$/, "$1")];
+    if (seo) applySeo(seo, shown.pathname);
   }, [shown]);
 
   return (

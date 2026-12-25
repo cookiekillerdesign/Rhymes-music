@@ -1,9 +1,10 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { NOT_FOUND_SEO } from "../lib/seo";
+import { useSeo } from "../lib/useSeo";
 
 export default function NotFound() {
-  // Иначе во вкладке остаётся заголовок предыдущей страницы (например, артиста)
-  useEffect(() => { document.title = "Страница не найдена — Rhymes Music"; }, []);
+  // noindex: адрес вида /artist/нет-такого сервер отдаёт с кодом 200, в индекс ему не нужно
+  useSeo(NOT_FOUND_SEO);
   return (
     <main className="notfound wrap">
       <h1 className="h-xl">404</h1>

@@ -8,6 +8,7 @@ import { shouldShowPreloader } from "./components/Preloader";
 // Шрифт из пакета, а не с Google Fonts: не блокирует отрисовку чужим доменом и работает без него
 import "@fontsource-variable/onest/wght.css";
 import "./styles/global.css";
+import "./styles/scenes.css";
 
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 

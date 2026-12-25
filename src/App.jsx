@@ -60,6 +60,7 @@ function Site() {
   return (
     <LineupProvider artists={artists || []}>
       <a className="skip" href="#content">К содержанию</a>
+      <div className="beams" aria-hidden="true" />
       <SmoothScroll />
       <Preloader enabled={showIntro} />
       <Cursor />

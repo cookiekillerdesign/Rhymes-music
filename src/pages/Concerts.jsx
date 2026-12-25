@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "../lib/useQuery";
-import { getArtists, getConcerts } from "../lib/api";
-import { cityKey, plural, uniqueBy } from "../lib/format";
+import { getArtists, getConcerts, getPastConcerts } from "../lib/api";
+import { cityKey, formatDate, plural, uniqueBy } from "../lib/format";
 import { useFilters } from "../lib/useFilters";
 import { RevealTitle } from "../components/Reveal";
 import { ArtistPhoto } from "../components/Media";
@@ -15,6 +15,7 @@ const EMPTY = []; // стабильная ссылка, чтобы мемоиз�
 
 export default function Concerts() {
   const concerts = useQuery(getConcerts, [], { throwOnError: false }); // ошибку показываем в блоке расписания
+  const past = useQuery(getPastConcerts, [], { throwOnError: false }); // архив — дополнение, без него страница полноценна
   const artists = useQuery(getArtists, []);
   const gigs = concerts.data ?? EMPTY;
   const artistList = artists.data ?? EMPTY;
@@ -44,7 +45,7 @@ export default function Concerts() {
     <main>
       <header className="stage-head">
         <div className="stage-head__photos" aria-hidden="true">
-          {collage.map((a) => <div key={a.slug} className="stage-head__photo"><ArtistPhoto artist={a} eager /></div>)}
+          {collage.map((a) => <div key={a.slug} className="stage-head__photo"><ArtistPhoto artist={a} eager sizes="(max-width: 900px) 50vw, 25vw" alt="" /></div>)}
         </div>
         <div className="wrap stage-head__inner">
           <div className="stage-head__copy">
@@ -68,11 +69,27 @@ export default function Concerts() {
         )}
         {concerts.data && gigs.length === 0 && (
           <div className="empty empty--big">
-            <p>Ближайшие даты появятся здесь сразу после анонса. Пока можно привезти артистов в свой город.</p>
+            <p>{past.data?.length ? "Тур закончился. Следующий город может быть вашим." : "Новых дат пока нет. Следующий город может быть вашим."}</p>
             <Link className="btn btn--accent" to="/booking">Собрать лайнап</Link>
           </div>
         )}
       </section>
+
+      {past.data?.length > 0 && (
+        <section className="section section--last wrap past" aria-labelledby="h-past">
+          <h2 className="h-lg" id="h-past">Уже сыграли</h2>
+          <ul className="past__list">
+            {past.data.map((g) => (
+              <li key={g.id}>
+                <time dateTime={g.date}>{formatDate(g.date)}</time>
+                <b>{g.city}</b>
+                <Link to={`/artist/${g.artist_slug}`}>{getArtist(g.artist_slug)?.name ?? g.artist_slug}</Link>
+                {g.venue && <span>{g.venue}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

@@ -841,7 +841,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- Футер ---------- */
 .footer__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; padding-bottom: clamp(36px, 5vw, 64px); border-bottom: 1px solid var(--line); }
-.footer__brand { display: inline-flex; align-items: center; gap: 0.3em; font: 800 clamp(34px, 5.6vw, 92px)/1 var(--display); text-transform: uppercase; letter-spacing: -0.02em; white-space: nowrap; }
+.footer__brand { display: inline-flex; align-items: center; gap: 0.3em; font: 800 clamp(min(34px, 10.2vw), 5.6vw, 92px)/1 var(--display); text-transform: uppercase; letter-spacing: -0.02em; white-space: nowrap; }
 .footer__brand svg { width: 1.05em; height: 0.8em; flex: none; color: var(--accent); }
 .footer__cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .footer__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; padding: clamp(36px, 5vw, 64px) 0; }

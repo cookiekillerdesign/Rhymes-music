@@ -7,6 +7,9 @@ export function formatStreams(n) {
   return String(n);
 }
 
+/** 28256972 → «28 256 972»: точное число прослушиваний, неразрывные пробелы */
+export const formatExact = (n) => new Intl.NumberFormat("ru-RU").format(n);
+
 const df = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 export const formatDate = (iso) => df.format(new Date(iso));
 

@@ -1,8 +1,58 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "images": {
+    "sizes": [
+      320,
+      640,
+      960,
+      1200,
+      1920
+    ],
+    "formats": [
+      "image/avif",
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2592000,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "rhymesmusic.ru"
+      },
+      {
+        "protocol": "https",
+        "hostname": "cdn-images.dzcdn.net"
+      },
+      {
+        "protocol": "https",
+        "hostname": "i.scdn.co"
+      },
+      {
+        "protocol": "https",
+        "hostname": "**.supabase.co"
+      }
+    ]
+  },
   "rewrites": [
     {
-      "source": "/((?!assets/|favicon\\.svg|logo\\.svg|robots\\.txt|sitemap\\.xml).*)",
-      "destination": "/index.html"
+      "source": "/artist/:slug",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/merch/:id",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/jobs/:slug",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/app.html"
     }
   ],
   "headers": [

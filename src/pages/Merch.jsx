@@ -72,7 +72,7 @@ export default function Merch() {
     <main className="page wrap mshop">
       <header className="page__head mshop__head">
         <RevealTitle as="h1" className="h-xxl">Мерч</RevealTitle>
-        <p className="section__lead">Официальный мерч артистов Rhymes Music: вещи по мотивам релизов и туров, сделанные вместе с артистами.</p>
+        <p className="section__lead">Концепты мерча по мотивам релизов и туров артистов Rhymes Music.</p>
       </header>
 
       {merch && !items.length ? (
