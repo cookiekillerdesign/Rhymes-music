@@ -58,9 +58,9 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
      а если словаря переносов нет — по буквам, но не вылезает за край */
   hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
 }
-.h-xxl { font-size: clamp(36px, 9.6vw, 180px); }
-.h-xl { font-size: clamp(40px, 7vw, 124px); }
-.h-lg { font-size: clamp(32px, 4.6vw, 72px); margin-bottom: clamp(28px, 4vw, 56px); }
+.h-xxl { font-size: clamp(32px, 6.4vw, 116px); }
+.h-xl { font-size: clamp(30px, 4.6vw, 80px); }
+.h-lg { font-size: clamp(26px, 3.2vw, 52px); margin-bottom: clamp(28px, 4vw, 56px); }
 .h-sm { font: 700 clamp(18px, 1.5vw, 22px)/1.2 var(--display); letter-spacing: -0.02em; margin: 0 0 20px; }
 .section__lead { max-width: 46ch; color: var(--mute); margin: 0; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.6; }
 
@@ -194,7 +194,7 @@ a.lang__item:hover { background: rgba(255, 255, 255, 0.07); }
 .hero__badge { padding: 6px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; line-height: 1; }
 .hero__artists a { border-bottom: 1px solid var(--line-strong); transition: border-color 0.3s; }
 .hero__artists a:hover { border-color: var(--fg); }
-.hero__title { margin: -0.1em 0 0; font: 800 clamp(48px, 8.5vw, 168px)/1.04 var(--display); text-transform: uppercase; letter-spacing: -0.02em; overflow: hidden; padding: 0.1em 0 0.06em; }
+.hero__title { margin: -0.1em 0 0; font: 800 clamp(44px, 6.2vw, 116px)/1.04 var(--display); text-transform: uppercase; letter-spacing: -0.02em; overflow: hidden; padding: 0.1em 0 0.06em; }
 
 /*
  * Заголовок фиксированной высоты (FitTitle): блок всегда держит место под --fit-lines строк
@@ -244,7 +244,7 @@ a.lang__item:hover { background: rgba(255, 255, 255, 0.07); }
   .hero__inner { grid-template-columns: minmax(0, 1fr); align-content: end; }
   .hero__inner { gap: 32px; padding-bottom: 28px; }
   .hero__art { width: min(58vw, 300px); }
-  .hero__title { font-size: clamp(44px, 13vw, 88px); }
+  .hero__title { font-size: clamp(32px, 9.6vw, 64px); }
   .hero__artists { margin: 12px 0 24px; }
   .hero-nav__title { display: none; }
   .hero-nav__list { gap: 6px; }
@@ -261,8 +261,8 @@ a.lang__item:hover { background: rgba(255, 255, 255, 0.07); }
 }
 
 /* ---------- Секции ---------- */
-.section { padding: clamp(80px, 11vw, 180px) 0 0; }
-.section__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 48px; flex-wrap: wrap; margin-bottom: clamp(32px, 4vw, 56px); }
+.section { padding: clamp(60px, 8vw, 132px) 0 0; }
+.section__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 48px; flex-wrap: wrap; margin-bottom: clamp(22px, 3vw, 44px); }
 .section__more { width: 100%; min-height: 54px; margin-top: 24px; border-radius: 14px; border-color: var(--line); background: var(--panel); }
 .section__link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line-strong); font-size: 15px; font-weight: 600; transition: color 0.25s, border-color 0.25s; }
 .section__link:hover { color: var(--accent); border-color: var(--accent); }
@@ -407,7 +407,7 @@ a.lang__item:hover { background: rgba(255, 255, 255, 0.07); }
 .ahero__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,0.45), transparent 25%, transparent 45%, rgba(0,0,0,0.92)); }
 .ahero__inner { padding-bottom: clamp(32px, 6vw, 80px); padding-top: calc(var(--nav-h) + 40px); }
 .ahero__tagline { margin: 0 0 14px; font-size: clamp(16px, 1.4vw, 20px); color: var(--c1); }
-.ahero__name { margin: -0.1em 0 0; font: 800 clamp(56px, 13.5vw, 260px)/1.04 var(--display); text-transform: uppercase; letter-spacing: -0.02em; overflow: hidden; padding: 0.1em 0 0.06em; overflow-wrap: anywhere; }
+.ahero__name { margin: -0.1em 0 0; font: 800 clamp(40px, 9.6vw, 180px)/1.04 var(--display); text-transform: uppercase; letter-spacing: -0.02em; overflow: hidden; padding: 0.1em 0 0.06em; overflow-wrap: anywhere; }
 .ahero__name > span { display: block; }
 .ahero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 3vw, 40px); }
 .ahero__socials { margin-top: 28px; }
@@ -507,7 +507,7 @@ a.lang__item:hover { background: rgba(255, 255, 255, 0.07); }
 
 .next { display: block; padding: clamp(96px, 14vw, 220px) 0 clamp(64px, 8vw, 120px); }
 .next span { color: var(--mute); }
-.next b { display: block; font: 800 clamp(48px, 10vw, 190px)/1.04 var(--display); text-transform: uppercase; letter-spacing: -0.02em; transition: color 0.4s, transform 0.8s var(--ease); }
+.next b { display: block; font: 800 clamp(34px, 6.8vw, 124px)/1.04 var(--display); text-transform: uppercase; letter-spacing: -0.02em; transition: color 0.4s, transform 0.8s var(--ease); }
 .next:hover b { color: var(--c1); transform: translateX(2vw); }
 
 /* ---------- Формы ---------- */
@@ -780,7 +780,7 @@ html.lenis, html.lenis body { height: auto; }
 .marquee { padding: clamp(56px, 8vw, 120px) 0 0; overflow: hidden; display: grid; gap: 4px; }
 .marquee__row { overflow: hidden; white-space: nowrap; }
 .marquee__track { display: inline-flex; will-change: transform; }
-.marquee__chunk { display: inline-flex; align-items: center; font: 800 clamp(44px, 8vw, 140px)/1.1 var(--display); text-transform: uppercase; letter-spacing: -0.015em; }
+.marquee__chunk { display: inline-flex; align-items: center; font: 800 clamp(32px, 6vw, 104px)/1.1 var(--display); text-transform: uppercase; letter-spacing: -0.015em; }
 .marquee__mark { display: block; flex: none; width: 0.78em; height: 0.6em; margin: 0 0.5em; background: var(--accent); -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; }
 .marquee__row.is-outline .marquee__chunk { color: transparent; -webkit-text-stroke: 1.5px rgba(244, 244, 242, 0.6); }
 .marquee__row.is-outline .marquee__mark { background: rgba(244, 244, 242, 0.35); }
@@ -1107,7 +1107,7 @@ html.lenis, html.lenis body { height: auto; }
 .more-link:hover .more-link__go { background: #000; color: var(--accent); }
 .more-link:hover .more-link__go svg:first-child { transform: translate(150%, -150%); }
 .more-link:hover .more-link__go svg + svg { transform: none; }
-@media (max-width: 600px) { .more-link { height: 48px; padding-left: 18px; } .more-link__go { width: 36px; height: 36px; } .more-link__go svg { left: 9px; top: 9px; } }
+@media (max-width: 600px) { .more-link { height: 44px; padding-left: 16px; gap: 10px; } .section__head .more-link__count { display: none; } .more-link__go { width: 36px; height: 36px; } .more-link__go svg { left: 9px; top: 9px; } }
 
 /* =========================================================
    Мерч: витрина и страница вещи

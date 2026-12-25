@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LOGO_PATHS } from "./Logo";
 import { clamp01, flight, packPoints } from "../lib/discs";
+import { STRIDE, createDiscPainter } from "../lib/discPainter";
 import { formatExact } from "../lib/format";
 import { prefersReducedMotion } from "../lib/scroll";
 import { useFrameLoop } from "../lib/useFrameLoop";
@@ -12,35 +13,11 @@ import { useFrameLoop } from "../lib/useFrameLoop";
  */
 const FLIGHTS = [[0.05, 0.24], [0.36, 0.56], [0.68, 0.88]]; // отрезки прокрутки, когда диски в полёте
 const PHASE_AT = [0.16, 0.47, 0.8]; // с какого места меняется подпись
-const SPRITE = 96;
 const FOLLOW = 0.009; // как быстро сцена догоняет прокрутку (доля за мс)
 const POINTER_RADIUS = 130;
 const MAX_DPR = 2;
+const NEAR = "100% 0px"; // готовим сцену за экран до неё, а не при загрузке страницы
 const WIDE = 900;
-const TAU = Math.PI * 2;
-
-const METALS = {
-  platinum: { stops: ["#f7f8fb", "#8f949e", "#e9ebf0", "#6f747d", "#ffffff", "#989da7", "#f7f8fb"], label: "#17171a", dot: "#f4f4f2" },
-  gold: { stops: ["#fff6a0", "#b58a00", "#f5e52a", "#8a6500", "#fffbd0", "#c79c08", "#fff6a0"], label: "#000", dot: "#f5e52a" }
-};
-
-/** Диск рисуем один раз, дальше только поворачиваем готовую картинку */
-function discSprite({ stops, label, dot }) {
-  const c = document.createElement("canvas");
-  c.width = c.height = SPRITE;
-  const g = c.getContext("2d");
-  const r = SPRITE / 2;
-  const metal = g.createConicGradient ? g.createConicGradient(0, r, r) : g.createLinearGradient(0, 0, SPRITE, SPRITE);
-  stops.forEach((color, i) => metal.addColorStop(i / (stops.length - 1), color));
-  const disc = (radius, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(r, r, radius, 0, TAU); g.fill(); };
-  disc(r - 1, metal);
-  g.strokeStyle = "rgba(0, 0, 0, 0.16)";
-  g.lineWidth = 1;
-  for (let k = r * 0.46; k < r * 0.94; k += 5) { g.beginPath(); g.arc(r, r, k, 0, TAU); g.stroke(); }
-  disc(r * 0.36, label);
-  disc(r * 0.07, dot);
-  return c;
-}
 
 /** Фигура как функция «точка внутри?»: рисуем её на скрытом холсте и смотрим прозрачность */
 function shapeMask(width, height, paint) {
@@ -139,7 +116,7 @@ export default function DiscScene({ since, intro, stats }) {
   const render = useCallback((dt, now) => {
     const s = scene.current;
     if (!s) return;
-    const { ctx, dpr, W, H, discs, sprites, pointer } = s;
+    const { painter, data, W, H, discs, pointer } = s;
     const box = root.current.getBoundingClientRect();
     const target = s.still ? 1 : clamp01(-box.top / Math.max(1, box.height - H));
     s.progress = s.still ? 1 : s.progress + (target - s.progress) * Math.min(1, dt * FOLLOW);
@@ -148,8 +125,6 @@ export default function DiscScene({ since, intro, stats }) {
     const next = PHASE_AT.filter((x) => progress >= x).length;
     if (next !== s.phase) { s.phase = next; setPhase(next); }
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, W * dpr, H * dpr);
     const lift = s.still ? 0 : Math.min(1, dt * 0.012);
 
     for (let i = 0; i < discs.length; i++) {
@@ -187,44 +162,56 @@ export default function DiscScene({ since, intro, stats }) {
       const flip = Math.max(0.12, Math.abs(Math.cos(t * Math.PI * d.spin)));
       const glint = Math.atan2(pointer.y - y, pointer.x - x);
       const cos = Math.cos(glint), sin = Math.sin(glint);
-      const k = dpr * (r * 2) / SPRITE;
-      ctx.globalAlpha = alpha;
-      ctx.setTransform(cos * k * flip, sin * k, -sin * k * flip, cos * k, x * dpr, y * dpr);
-      ctx.drawImage(d.isPlatinum ? sprites.platinum : sprites.gold, -SPRITE / 2, -SPRITE / 2);
+      const o = i * STRIDE;
+      data[o] = x;
+      data[o + 1] = y;
+      data[o + 2] = cos * r * flip;
+      data[o + 3] = sin * r;
+      data[o + 4] = -sin * r * flip;
+      data[o + 5] = cos * r;
+      data[o + 6] = alpha;
+      data[o + 7] = d.isPlatinum ? 0 : 1;
     }
-    ctx.globalAlpha = 1;
+    painter.draw(data, discs.length, W, H);
   }, []);
 
   useEffect(() => {
     const el = canvas.current;
-    const ctx = el.getContext("2d");
-    if (!ctx) return undefined;
-    const sprites = { platinum: discSprite(METALS.platinum), gold: discSprite(METALS.gold) };
+    let painter = null;
+    let alive = true;
     let width = 0, height = 0;
 
     const resize = (force = false) => {
       const W = el.clientWidth, H = el.clientHeight;
-      if (!W || !H || (!force && W === width && H === height)) return;
+      if (!painter || !W || !H || (!force && W === width && H === height)) return;
       width = W; height = H;
       const dpr = Math.min(devicePixelRatio || 1, MAX_DPR);
       el.width = Math.round(W * dpr);
       el.height = Math.round(H * dpr);
       const prev = scene.current;
+      const discs = layoutDiscs(W, H, platinum.value, gold.value);
       scene.current = {
-        ctx, dpr, W, H, sprites, still,
-        discs: layoutDiscs(W, H, platinum.value, gold.value),
+        painter, W, H, still, discs, data: new Float32Array(discs.length * STRIDE),
         progress: prev?.progress ?? 0, phase: prev?.phase ?? 0,
         pointer: { x: W * 0.7, y: H * 0.1, on: false }
       };
       if (still) render(0, 0);
     };
-    resize();
     const ro = new ResizeObserver(() => resize());
-    ro.observe(el);
-    // Цифры строятся по форме букв: ждём настоящий шрифт
-    let alive = true;
-    document.fonts?.load(FONT, "0123456789").then(() => alive && resize(true), () => {});
-    return () => { alive = false; ro.disconnect(); scene.current = null; };
+
+    const near = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      // Цифры строятся по форме букв: ждём настоящий шрифт (без него сойдёт и запасной)
+      await document.fonts?.load(FONT, "0123456789").catch(() => {});
+      if (!alive) return;
+      painter = createDiscPainter(el);
+      resize();
+      ro.observe(el);
+    }, { rootMargin: NEAR });
+    near.observe(root.current);
+
+    return () => { alive = false; near.disconnect(); ro.disconnect(); painter?.dispose(); scene.current = null; };
   }, [platinum.value, gold.value, still, render]);
 
   useFrameLoop(root, render, !still);

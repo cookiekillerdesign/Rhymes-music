@@ -12,6 +12,13 @@
 
 .hero__label { margin: 0 0 clamp(12px, 1.6vw, 24px); color: var(--fg); font: 600 clamp(14px, 1.25vw, 19px)/1.35 var(--body); }
 
+/* Тач-экраны: наложение и размытие заставляют телефон пересчитывать весь первый экран каждый кадр,
+   пока под ними движется фото. Обычная прозрачность на тёмном фоне выглядит почти так же */
+@media (hover: none) {
+  .hero__glow { mix-blend-mode: normal; opacity: 0.4; }
+  .hero__platforms.platforms--compact .platform { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, 0.45); }
+}
+
 /* ---------- Стена артистов ---------- */
 .wall {
   --wall-h: clamp(520px, 92svh, 980px);
@@ -23,9 +30,17 @@
 .wall__slope { position: absolute; inset: 0 calc(var(--wall-h) * var(--lean-tan) / -2); transform: skewX(calc(var(--lean) * -1)); }
 /* Полоса сразу свёрстана в раскрытую ширину, лишнее накрывает следующая: при наведении меняется только transform.
    Чёрный край слева — промежуток между полосами */
-.wall__col { position: absolute; inset: 0 auto 0 0; width: var(--col-w); overflow: clip; border-left: 6px solid #000; background: #000; will-change: transform; transition: transform 0.7s var(--ease); }
-.wall__shift { transform: translate3d(var(--shift), 0, 0); transition: transform 0.7s var(--ease); }
-.wall__track { will-change: transform; }
+.wall__col { position: absolute; inset: 0 auto 0 0; width: var(--col-w); border-left: 6px solid #000; background: #000; }
+.wall--hover .wall__col { overflow: clip; will-change: transform; transition: transform 0.7s var(--ease); }
+/* translate, а не translate3d: в Safari 3D-сдвиг заводит отдельный слой видеопамяти на каждую подпись */
+.wall--hover .wall__shift { transform: translate(var(--shift)); transition: transform 0.7s var(--ease); }
+.wall--hover .wall__track { will-change: transform; }
+/* Тач-экран: одна CSS-анимация на полосу, больше ни одного слоя. Время — по числу строк, скорость у всех одна */
+.wall--touch .wall__track { animation: wall-up calc(var(--rows) * 4.2s) linear infinite paused; }
+.wall--touch .wall__col:nth-child(even) .wall__track { animation-direction: reverse; }
+.wall--touch.is-visible .wall__track { animation-play-state: running; }
+@keyframes wall-up { to { transform: translate3d(0, -50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .wall--touch .wall__track { animation: none; } }
 .wall__track ul { list-style: none; margin: 0; padding: 0; }
 .wall__cell { height: var(--cell); padding-bottom: 6px; }
 .wall__cell a { position: relative; display: block; height: 100%; overflow: clip; background: var(--panel); }
@@ -33,18 +48,17 @@
 .wall__photo { position: absolute; inset: 0 calc(var(--cell) * var(--lean-tan) / -2); transform: skewX(var(--lean)); }
 .wall__photo .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 /* Подпись держится левого края видимой части: сдвигается навстречу содержимому */
-.wall__label { position: absolute; inset: auto 0 12px; z-index: 1; transform: translate3d(var(--unshift), 0, 0); transition: transform 0.7s var(--ease); }
+.wall__label { position: absolute; inset: auto 0 12px; z-index: 1; }
+.wall--hover .wall__label { transform: translate(var(--unshift)); transition: transform 0.7s var(--ease); }
 .wall__name {
   display: block; width: max-content; margin-left: 16px; transform: skewX(var(--lean)); transform-origin: 0 100%;
   font: 800 clamp(13px, 1.25vw, 22px)/1.1 var(--display); text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap;
 }
 .wall__cell a::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); }
 .wall__cell a:focus-visible { outline-offset: -4px; }
-@media (hover: hover) {
-  /* Без transition у filter: плавная смена фильтра на десятке фото — отдельный проход видеокарты на каждое */
-  .wall__col:not(.is-active) .photo { filter: grayscale(1) contrast(1.06); }
-  .wall__cell a:hover .wall__name, .wall__cell a:focus-visible .wall__name { color: var(--accent); }
-}
+/* Без transition у filter: плавная смена фильтра на десятке фото — отдельный проход видеокарты на каждое */
+.wall--hover .wall__col:not(.is-active) .photo { filter: grayscale(1) contrast(1.06); }
+.wall--hover .wall__cell a:hover .wall__name, .wall__cell a:focus-visible .wall__name { color: var(--accent); }
 @media (max-width: 700px) {
   .wall { --wall-h: min(88svh, 720px); --cell: 46vw; }
   .wall__col { border-left-width: 4px; }
@@ -78,7 +92,7 @@
 @media (max-width: 1000px) {
   .chart { grid-template-columns: minmax(0, 1fr); }
   .chart__panel { position: static; }
-  .chart__count { font-size: clamp(44px, 14.6vw, 120px); }
+  .chart__count { font-size: clamp(38px, 12.4vw, 104px); }
   .chart__caption { min-height: 0; }
   .chart__art { display: none; }
 }
@@ -88,7 +102,7 @@
 }
 
 /* ---------- Диски ---------- */
-.discs { position: relative; height: 460vh; margin-top: clamp(80px, 11vw, 180px); }
+.discs { position: relative; height: 420vh; margin-top: clamp(56px, 8vw, 128px); }
 .discs__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; background: #000; touch-action: pan-y; }
 .discs__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Подпись нулевой фазы лежит поверх дисков: под ней плотная тень, которая уходит вместе с текстом */
@@ -102,10 +116,10 @@
 .discs__step--1 b, .discs__step--2 b { font: 800 clamp(26px, 2.6vw, 44px)/1 var(--display); }
 .discs__step--2 b { color: var(--accent); }
 .discs__step--3 { list-style: none; padding: 0; right: max(var(--gutter), calc((100% - 1600px) / 2)); top: 0; bottom: 0; width: min(42%, 640px); display: grid; align-content: center; gap: clamp(20px, 3.4vh, 40px); }
-.discs__step--3 b { display: block; font: 800 clamp(34px, 5vw, 88px)/1 var(--display); letter-spacing: -0.025em; }
+.discs__step--3 b { display: block; font: 800 clamp(26px, 3.8vw, 64px)/1 var(--display); letter-spacing: -0.025em; }
 .discs__step--3 span { color: var(--mute); }
 @media (max-width: 899px) {
-  .discs { height: 380vh; }
+  .discs { height: 320vh; }
   .discs__step--1, .discs__step--2 { bottom: 24vh; }
   .discs__step--3 { left: var(--gutter); right: var(--gutter); top: auto; bottom: 9vh; width: auto; grid-template-columns: 1fr 1fr; gap: 22px 16px; }
   .discs__step--3 span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; }
@@ -123,9 +137,9 @@
 .launch__list li.is-active { color: var(--on-accent); }
 .launch__list li.is-active::before { transform: skewX(calc(var(--lean) * -1)); }
 .launch__row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 12px clamp(24px, 4vw, 64px); padding: clamp(18px, 2.2vw, 36px) 0; }
-.launch__row h3 { margin: 0; font: 800 clamp(38px, 7.6vw, 136px)/1 var(--display); text-transform: uppercase; letter-spacing: -0.03em; transition: transform 0.7s var(--ease); }
+.launch__row h3 { margin: 0; font: 800 clamp(22px, 4.2vw, 72px)/1.05 var(--display); text-transform: uppercase; letter-spacing: -0.025em; transition: transform 0.7s var(--ease); }
 .launch__list li.is-active h3 { transform: translateX(clamp(6px, 1.6vw, 28px)); }
-.launch__row p { margin: 0; max-width: 34ch; font-size: clamp(17px, 1.45vw, 23px); line-height: 1.4; color: var(--mute); transition: color 0.4s; }
+.launch__row p { margin: 0; max-width: 38ch; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.4; color: var(--mute); transition: color 0.4s; }
 .launch__list li.is-active p { color: var(--on-accent); }
 @media (max-width: 760px) { .launch__row { grid-template-columns: minmax(0, 1fr); } }
 
@@ -142,7 +156,7 @@
 .entry__photo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--accent); transform: translateY(101%); transition: transform 0.65s var(--ease-io); }
 .entry__body { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: start; gap: 14px; padding: 0 calc(var(--cut) * 0.36) clamp(28px, 4vw, 56px) clamp(20px, 2.6vw, 48px); } /* справа — запас под скос панели */
 .entry:first-child .entry__body { padding-left: var(--gutter); }
-.entry h3 { margin: 0; font: 800 clamp(28px, 3.5vw, 64px)/1 var(--display); text-transform: uppercase; letter-spacing: -0.025em; }
+.entry h3 { margin: 0; font: 800 clamp(24px, 2.7vw, 48px)/1 var(--display); text-transform: uppercase; letter-spacing: -0.025em; }
 .entry p { margin: 0; max-width: 32ch; min-height: 4.8em; }
 .entry__cta { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; font-size: clamp(17px, 1.3vw, 20px); }
 .entry__cta span { border-bottom: 2px solid currentColor; }
@@ -158,12 +172,11 @@
   .entry:hover .entry__cta svg { transform: rotate(45deg); }
 }
 @media (max-width: 900px) {
-  .family__doors { --door-h: 380px; --slant: 9vw; height: auto; flex-direction: column; }
+  .family__doors { --door-h: 330px; --slant: 9vw; height: auto; flex-direction: column; }
   .entry { flex: none; min-height: var(--door-h); margin-top: calc(var(--slant) * -1 + 5px); }
   .entry:first-child { margin-top: 0; }
   .entry .entry__photo, .entry:first-child .entry__photo, .entry:last-child .entry__photo { inset: 0; clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%); }
   .entry .entry__body, .entry:first-child .entry__body { padding: 0 var(--gutter) calc(var(--slant) + 26px); }
-  .entry h3 { font-size: clamp(34px, 11vw, 60px); }
   .entry p { min-height: 0; }
 }
 
