@@ -37,6 +37,10 @@ Vercel подхватывает проект как Vite, `vercel.json` отве
 ## Структура
 - `src/components/Player.jsx` — сквозной плеер: превью + анализ звука, иначе Spotify embed
 - `src/components/StageLights.jsx` — WebGL-свет для артистов без фото
+- `src/components/ArtistWall.jsx` — стена артистов под углом логотипа
+- `src/components/ChartCounter.jsx`, `Odometer.jsx` — чарт с барабанным счётчиком прослушиваний
+- `src/components/DiscScene.jsx` + `src/lib/discs.js` — 550 дисков: один диск — один сертификат
+- `src/components/Launch.jsx`, `Family.jsx` — маркетинг релиза и три входа в лейбл
 - `src/components/Lineup.jsx` — «Собрать лайнап» для организаторов (кнопки «+» только на /booking)
 - `src/components/Cursor.jsx` — курсор: точка, кольцо с инерцией, магнит у кнопок
 - `src/components/Gigs.jsx` — концерты по месяцам и карточка ближайшего концерта
@@ -187,7 +191,16 @@ deno test supabase/functions/sync-catalog   # 13 тестов чистой ло�
 - **Синхронизация пачками**: за вызов — `SYNC_BATCH_SIZE` артистов (по умолчанию 6), дольше всех
   не обновлявшихся; cron раз в 30 минут (`supabase/cron.sql`, можно запускать повторно).
 - **Заявки**: длина полей, скрытое поле-ловушка и не больше 5 заявок за 10 минут с одного IP — проверяет база.
-- **sitemap.xml**: задайте `SITE_URL` в переменных Vercel — файл соберётся перед `npm run build`.
+- **SEO.** `npm run build` после Vite запускает `scripts/prerender.mjs`: для каждой страницы собирается свой HTML
+  с title, description, превью ссылки, разметкой Schema.org и текстом, а также `sitemap.xml`, `robots.txt` и `404.html`.
+  Данные берутся из Supabase, без него — из `content.js`. Тексты мета — в `src/lib/seo.js`.
+- **Свежесть HTML.** Новые релизы и артисты видны на сайте сразу, а в готовый HTML и карту сайта попадают при деплое.
+  Чтобы обновлять их каждый день: Vercel → Settings → Git → Deploy Hooks, создать хук и вызывать его по расписанию
+  из Supabase (`select cron.schedule('rebuild-site', '0 3 * * *', $$select net.http_post('<адрес хука>')$$);`).
+- **Адрес сайта**: `SITE_URL` в переменных Vercel, когда появится свой домен; до этого берётся основной домен проекта.
+- **Вебмастер и Search Console**: коды подтверждения — в `YANDEX_VERIFICATION` и `GOOGLE_SITE_VERIFICATION`.
+- **Картинки**: фото артистов ужимает оптимизатор Vercel (`images` в `vercel.json`, `src/lib/image.js`). Новый источник
+  фото нужно добавить в оба места, иначе он грузится как есть.
 - **Проверки**: `npm run lint`, `npm test`, `deno test supabase/functions/sync-catalog`.
 
 ### Пресс-кит

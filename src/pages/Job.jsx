@@ -1,9 +1,10 @@
-import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { RevealTitle } from "../components/Reveal";
 import JobList from "../components/JobList";
 import { useQuery } from "../lib/useQuery";
 import { getJobs } from "../lib/api";
+import { jobSeo } from "../lib/seo";
+import { useSeo } from "../lib/useSeo";
 import NotFound from "./NotFound";
 
 const HR_EMAIL = "hr@rhymesmusic.com";
@@ -13,9 +14,7 @@ export default function Job() {
   const { data: jobs, loading } = useQuery(getJobs, []);
   const job = jobs?.find((j) => j.slug === slug);
 
-  useEffect(() => {
-    if (job) document.title = `${job.title} — Rhymes Music`;
-  }, [job]);
+  useSeo(job ? jobSeo(job) : null);
 
   if (loading) return <div className="page-loading" />;
   if (!job) return <NotFound />;

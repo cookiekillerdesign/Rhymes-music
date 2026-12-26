@@ -6,22 +6,24 @@ import Marquee from "../components/Marquee";
 import Services from "../components/Services";
 import VideoShowcase from "../components/VideoShowcase";
 import { useQuery } from "../lib/useQuery";
-import { getArtists, getChart, getLabel, getReleases, getVideos } from "../lib/api";
+import { getArtists, getChart, getLabel, getLatestReleases, getVideos } from "../lib/api";
 import { usePlayer } from "../components/Player";
-import ArtistIndex from "../components/ArtistIndex";
-import TrackList from "../components/TrackList";
+import ArtistWall from "../components/ArtistWall";
+import ChartCounter from "../components/ChartCounter";
+import DiscScene from "../components/DiscScene";
+import Family from "../components/Family";
+import Launch from "../components/Launch";
 import ReleaseGrid from "../components/ReleaseGrid";
 import Platforms from "../components/Platforms";
-import { Cover } from "../components/Media";
+import { Cover, SmartImage } from "../components/Media";
 import { Icon } from "../components/Icons";
-import { RevealTitle, CountUp } from "../components/Reveal";
+import { RevealTitle } from "../components/Reveal";
 import { useReady } from "../components/Ready";
 import { prefersReducedMotion } from "../lib/scroll";
 import FitTitle from "../components/FitTitle";
 import { LABEL } from "../data/content";
 import { itemKey } from "../lib/format";
 
-/* Чередуем релизы разных артистов, чтобы на сцене не стоял один артист подряд */
 /** Сколько свежих релизов показывать на первом экране и в ленте (остальные — на /releases) */
 const HERO_RELEASES = 5;
 /** Минимальная длина горизонтального свайпа по первому экрану, px */
@@ -156,6 +158,14 @@ function HeroReleases({ releases, artists }) {
     e.currentTarget.style.setProperty("--ry", `${x * 12}deg`);
   };
 
+  // Фоны грузим по одному: текущий и следующий, а не все пять фото сразу
+  const [shown, setShown] = useState(() => new Set([0]));
+  useEffect(() => {
+    const t = setTimeout(() => setShown((prev) => new Set(prev).add((i + 1) % releases.length)), SLIDE_MS / 3);
+    setShown((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
+    return () => clearTimeout(t);
+  }, [i, releases.length]);
+
   const playable = releases.filter((x) => x.preview || x.spotify);
   const current = player.isCurrent(r);
   const spinning = current && player.playing;
@@ -170,7 +180,7 @@ function HeroReleases({ releases, artists }) {
           const a = artists.find((y) => y.slug === x.slug);
           const on = k === i ? "is-on" : "";
           if (a?.video) return <video key={itemKey(x)} className={on} src={a.video} poster={a.photo} autoPlay muted loop playsInline preload={k === i ? "auto" : "none"} />;
-          return <img key={itemKey(x)} className={on} src={a?.photo || x.cover} alt="" loading={k === 0 ? "eager" : "lazy"} />;
+          return shown.has(k) && <SmartImage key={itemKey(x)} className={on} src={a?.photo || x.cover} fetchpriority={k === 0 ? "high" : undefined} />;
         })}
       </div>
       <div className="hero__shade" aria-hidden="true" />
@@ -184,15 +194,16 @@ function HeroReleases({ releases, artists }) {
       <div className="hero__inner wrap">
         <div className="hero__art" data-cursor="Слушать" onClick={() => player.play(r, playable)} onPointerMove={tilt} onPointerLeave={(e) => { e.currentTarget.style.setProperty("--rx", "0deg"); e.currentTarget.style.setProperty("--ry", "0deg"); }}>
           <span className={`hero__disc ${spinning ? "is-spinning" : ""}`} aria-hidden="true" />
-          <Cover src={r.cover} alt={`Обложка: ${r.title}`} className="hero__cover" />
+          <Cover src={r.cover} alt={`Обложка: ${r.title}`} className="hero__cover" eager />
         </div>
         <div className="hero__copy">
           {/* Бейджи и название прижаты книзу общего блока: у однострочного названия бейджи
               стоят прямо над ним, а место под две строки всё равно зарезервировано — соседи не прыгают */}
           <div className="hero__head">
+            <h1 className="hero__label">Rhymes Music — музыкальный лейбл с {LABEL.since} года</h1>
             <p className="hero__fade hero__kicker"><span className="hero__badge">Новый релиз</span><span>{r.type}</span></p>
             {/* Объявляем смену слайда, только когда автопрокрутка стоит, иначе скринридер говорит каждые 7 с */}
-            <FitTitle className="hero__title" text={r.title} maxLines={2} aria-live={paused ? "polite" : "off"} />
+            <FitTitle as="h2" className="hero__title" text={r.title} maxLines={2} aria-live={paused ? "polite" : "off"} />
           </div>
           <p className="hero__fade hero__artists">{artist ? <Link to={`/artist/${artist.slug}`}>{r.artists}</Link> : r.artists}</p>
           <div className="hero__fade hero__actions">
@@ -212,13 +223,12 @@ function HeroReleases({ releases, artists }) {
 
 export default function Home() {
   const artists = useQuery(getArtists, []);
-  const releases = useQuery(getReleases, [], { refreshOnFocus: true });
+  const releases = useQuery(getLatestReleases, [], { refreshOnFocus: true });
   const chart = useQuery(getChart, []);
   const label = useQuery(getLabel, []);
   // Видео обновляются так же, как релизы: при возвращении на вкладку спустя 5+ минут
   const videos = useQuery(getVideos, [], { refreshOnFocus: true, throwOnError: false });
-  const [fullChart, setFullChart] = useState(false);
-  // Релизы уже отсортированы от новых к старым (getReleases): первый экран — самые свежие
+  // Релизы уже отсортированы от новых к старым (getLatestReleases): первый экран — самые свежие
   const featured = useMemo(() => (releases.data ?? []).slice(0, HERO_RELEASES), [releases.data]);
 
   if (!artists.data || !releases.data || !chart.data || !label.data) return <div className="page-loading" />;
@@ -228,33 +238,25 @@ export default function Home() {
       {featured.length > 0 && <HeroReleases releases={featured} artists={artists.data} />}
       <Marquee />
 
-      <section className="section wrap" aria-labelledby="h-artists">
-        <div className="section__head">
-          <RevealTitle className="h-xl" as="h2">Артисты</RevealTitle>
-          <p className="section__lead" id="h-artists">Ростер лейбла фрешменов: от кьют-рока и поп-панка до рейва и хип-хопа.</p>
+      <section className="section" aria-labelledby="h-artists">
+        <div className="section__head wrap">
+          <RevealTitle className="h-xl" as="h2" id="h-artists">Артисты</RevealTitle>
+          <Link to="/artists" className="more-link">
+            <span className="more-link__label">Все артисты</span>
+            <span className="more-link__count">{artists.data.length}</span>
+            <span className="more-link__go" aria-hidden="true"><Icon name="arrow" size={18} /><Icon name="arrow" size={18} /></span>
+          </Link>
         </div>
-        <ArtistIndex artists={artists.data} />
+        <ArtistWall artists={artists.data} />
       </section>
 
-      <section className="section wrap" aria-labelledby="h-chart">
-        <div className="section__head">
-          <RevealTitle className="h-xl" as="h2">Чарт лейбла</RevealTitle>
-          <p className="section__lead" id="h-chart">Самые прослушиваемые треки Rhymes Music в Spotify.</p>
-        </div>
-        <TrackList tracks={chart.data} ranked limit={fullChart ? undefined : 10} />
-        {chart.data.length > 10 && (
-          <button className="btn btn--ghost section__more" onClick={() => setFullChart(!fullChart)}>
-            {fullChart ? "Свернуть чарт" : `Показать все ${chart.data.length}`}
-          </button>
-        )}
-      </section>
+      {chart.data.length > 0 && <ChartCounter tracks={chart.data} />}
 
       <section className="section" aria-labelledby="h-releases">
         <div className="section__head wrap">
-          <RevealTitle className="h-xl" as="h2">Релизы</RevealTitle>
-          <Link to="/releases" className="more-link" id="h-releases">
+          <RevealTitle className="h-xl" as="h2" id="h-releases">Релизы</RevealTitle>
+          <Link to="/releases" className="more-link">
             <span className="more-link__label">Все релизы</span>
-            <span className="more-link__count">{releases.data.length}</span>
             <span className="more-link__go" aria-hidden="true"><Icon name="arrow" size={18} /><Icon name="arrow" size={18} /></span>
           </Link>
         </div>
@@ -263,19 +265,13 @@ export default function Home() {
 
       {videos.data && <VideoShowcase videos={videos.data} artists={artists.data} />}
 
-      <section className="section wrap label-facts" aria-labelledby="h-label">
-        <div className="section__head">
-          <RevealTitle className="h-xl" as="h2">{["С 2011 года"]}</RevealTitle>
-          <p className="section__lead" id="h-label">{label.data.intro}</p>
-        </div>
-        <ul className="facts">
-          {label.data.stats.map((s) => (
-            <li key={s.label}><b><CountUp value={s.value} suffix={s.suffix} /></b><span>{s.label}</span></li>
-          ))}
-        </ul>
-      </section>
+      <DiscScene since={LABEL.since} intro={label.data.intro} stats={label.data.stats} />
+
+      <Launch />
 
       <Services />
+
+      <Family artists={artists.data} />
 
     </main>
   );

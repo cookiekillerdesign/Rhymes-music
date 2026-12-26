@@ -1,0 +1,193 @@
+/* =========================================================
+   Сцены главной. Общий приём — угол штриха логотипа: 21,3° от вертикали.
+   --lean-tan (его тангенс) нужен там, где сдвиг считается от высоты.
+   ========================================================= */
+:root { --lean: 21.3deg; --lean-tan: 0.39; }
+
+/* Готовый HTML до запуска React: не мелькает при обычной загрузке,
+   но появляется, если скрипт не загрузился */
+.prerender { max-width: 760px; margin: 0 auto; padding: 48px 20px; opacity: 0; animation: prerender-in 0.3s 4s forwards; }
+.prerender a { text-decoration: underline; }
+@keyframes prerender-in { to { opacity: 1; } }
+
+.hero__label { margin: 0 0 clamp(12px, 1.6vw, 24px); color: var(--fg); font: 600 clamp(14px, 1.25vw, 19px)/1.35 var(--body); }
+
+/* Тач-экраны: наложение и размытие заставляют телефон пересчитывать весь первый экран каждый кадр,
+   пока под ними движется фото. Обычная прозрачность на тёмном фоне выглядит почти так же */
+@media (hover: none) {
+  .hero__glow { mix-blend-mode: normal; opacity: 0.4; }
+  .hero__platforms.platforms--compact .platform { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(0, 0, 0, 0.45); }
+}
+
+/* ---------- Стена артистов ---------- */
+.wall {
+  --wall-h: clamp(520px, 92svh, 980px);
+  --cell: clamp(190px, 20vw, 400px);
+  position: relative; height: var(--wall-h); overflow: clip; background: #000;
+}
+.wall::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#000, transparent 14%, transparent 86%, #000); }
+/* Наклон сдвигает края на половину высоты × тангенс: на столько полосы шире экрана с каждой стороны */
+.wall__slope { position: absolute; inset: 0 calc(var(--wall-h) * var(--lean-tan) / -2); transform: skewX(calc(var(--lean) * -1)); }
+/* Полоса сразу свёрстана в раскрытую ширину, лишнее накрывает следующая: при наведении меняется только transform.
+   Чёрный край слева — промежуток между полосами */
+.wall__col { position: absolute; inset: 0 auto 0 0; width: var(--col-w); border-left: 6px solid #000; background: #000; }
+.wall--hover .wall__col { overflow: clip; will-change: transform; transition: transform 0.7s var(--ease); }
+/* translate, а не translate3d: в Safari 3D-сдвиг заводит отдельный слой видеопамяти на каждую подпись */
+.wall--hover .wall__shift { transform: translate(var(--shift)); transition: transform 0.7s var(--ease); }
+.wall--hover .wall__track { will-change: transform; }
+/* Тач-экран: одна CSS-анимация на полосу, больше ни одного слоя. Время — по числу строк, скорость у всех одна */
+.wall--touch .wall__track { animation: wall-up calc(var(--rows) * 4.2s) linear infinite paused; }
+.wall--touch .wall__col:nth-child(even) .wall__track { animation-direction: reverse; }
+.wall--touch.is-visible .wall__track { animation-play-state: running; }
+@keyframes wall-up { to { transform: translate3d(0, -50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .wall--touch .wall__track { animation: none; } }
+.wall__track ul { list-style: none; margin: 0; padding: 0; }
+.wall__cell { height: var(--cell); padding-bottom: 6px; }
+.wall__cell a { position: relative; display: block; height: 100%; overflow: clip; background: var(--panel); }
+/* Фото выпрямлено обратно и чуть шире ячейки, чтобы углы не оголялись */
+.wall__photo { position: absolute; inset: 0 calc(var(--cell) * var(--lean-tan) / -2); transform: skewX(var(--lean)); }
+.wall__photo .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+/* Подпись держится левого края видимой части: сдвигается навстречу содержимому */
+.wall__label { position: absolute; inset: auto 0 12px; z-index: 1; }
+.wall--hover .wall__label { transform: translate(var(--unshift)); transition: transform 0.7s var(--ease); }
+.wall__name {
+  display: block; width: max-content; margin-left: 16px; transform: skewX(var(--lean)); transform-origin: 0 100%;
+  font: 800 clamp(13px, 1.25vw, 22px)/1.1 var(--display); text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap;
+}
+.wall__cell a::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, 0.8)); }
+.wall__cell a:focus-visible { outline-offset: -4px; }
+/* Без transition у filter: плавная смена фильтра на десятке фото — отдельный проход видеокарты на каждое */
+.wall--hover .wall__col:not(.is-active) .photo { filter: grayscale(1) contrast(1.06); }
+.wall--hover .wall__cell a:hover .wall__name, .wall__cell a:focus-visible .wall__name { color: var(--accent); }
+@media (max-width: 700px) {
+  .wall { --wall-h: min(88svh, 720px); --cell: 46vw; }
+  .wall__col { border-left-width: 4px; }
+  .wall__cell { padding-bottom: 4px; }
+  .wall__label { bottom: 9px; }
+  .wall__name { margin-left: 10px; }
+}
+
+/* ---------- Чарт со счётчиком ---------- */
+.chart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(40px, 5vw, 96px); }
+.chart__panel { position: sticky; top: calc(var(--nav-h) + 24px); }
+.chart__panel .h-lg { margin-bottom: clamp(16px, 2vw, 28px); }
+.chart__count { font: 800 clamp(44px, 6.4vw, 116px)/1 var(--display); letter-spacing: -0.035em; color: var(--accent); }
+.chart__caption { min-height: 3.2em; margin: 14px 0 0; color: var(--mute); }
+.chart__caption b { color: var(--fg); font-weight: 600; }
+.chart__art { width: min(100%, 46svh); aspect-ratio: 1.25; margin-top: 16px; clip-path: polygon(31.2% 0, 100% 0, 68.8% 100%, 0 100%); background: var(--panel); }
+.chart__art .cover { width: 100%; height: 100%; object-fit: cover; animation: chart-art 0.7s var(--ease); }
+@keyframes chart-art { from { transform: scale(1.18); opacity: 0; } }
+.chart .track__platforms { display: none; }
+.chart .tracks--ranked .track { grid-template-columns: 2.5ch 64px minmax(0, 1fr) auto; }
+.chart .track__streams { text-align: right; font-size: 15px; color: var(--fg); white-space: nowrap; }
+
+.odo { display: block; }
+.odo__drums { display: flex; font-variant-numeric: tabular-nums; }
+.odo__digit { display: block; height: 1.08em; overflow: hidden; transition: opacity 0.5s; }
+.odo__digit.is-group { margin-left: 0.2em; }
+.odo__digit.is-lead { opacity: 0.16; }
+.odo__strip { display: block; transition: transform 1.1s cubic-bezier(0.2, 0.9, 0.15, 1); }
+.odo__strip i { display: block; height: 1.08em; line-height: 1.08em; font-style: normal; }
+.is-idle .odo__strip { transform: none !important; }
+@media (max-width: 1000px) {
+  .chart { grid-template-columns: minmax(0, 1fr); }
+  .chart__panel { position: static; }
+  .chart__count { font-size: clamp(38px, 12.4vw, 104px); }
+  .chart__caption { min-height: 0; }
+  .chart__art { display: none; }
+}
+@media (max-width: 760px) {
+  .chart .tracks--ranked .track { grid-template-columns: 52px minmax(0, 1fr) auto; }
+  .chart .track__streams { font-size: 14px; }
+}
+
+/* ---------- Диски ---------- */
+.discs { position: relative; height: 420vh; margin-top: clamp(56px, 8vw, 128px); }
+.discs__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; background: #000; touch-action: pan-y; }
+.discs__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Подпись нулевой фазы лежит поверх дисков: под ней плотная тень, которая уходит вместе с текстом */
+.discs__stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.6s; background: linear-gradient(to top, #000 6%, rgba(0, 0, 0, 0.86) 34%, transparent 62%); }
+.discs__stage[data-phase="0"]::after { opacity: 1; }
+.discs__step { z-index: 1; position: absolute; margin: 0; pointer-events: none; opacity: 0; transform: translateY(24px); transition: opacity 0.45s, transform 0.8s var(--ease); }
+.discs__step.is-on { opacity: 1; transform: none; }
+.discs__step--0 { left: max(var(--gutter), calc((100% - 1600px) / 2)); right: var(--gutter); bottom: clamp(48px, 9vh, 110px); }
+.discs__step--0 p { max-width: 44ch; margin: 20px 0 0; font-size: clamp(17px, 1.35vw, 21px); }
+.discs__step--1, .discs__step--2 { left: var(--gutter); right: var(--gutter); bottom: 12vh; display: grid; justify-items: center; gap: 8px; text-align: center; }
+.discs__step--1 b, .discs__step--2 b { font: 800 clamp(26px, 2.6vw, 44px)/1 var(--display); }
+.discs__step--2 b { color: var(--accent); }
+.discs__step--3 { list-style: none; padding: 0; right: max(var(--gutter), calc((100% - 1600px) / 2)); top: 0; bottom: 0; width: min(42%, 640px); display: grid; align-content: center; gap: clamp(20px, 3.4vh, 40px); }
+.discs__step--3 b { display: block; font: 800 clamp(26px, 3.8vw, 64px)/1 var(--display); letter-spacing: -0.025em; }
+.discs__step--3 span { color: var(--mute); }
+@media (max-width: 899px) {
+  .discs { height: 320vh; }
+  .discs__step--1, .discs__step--2 { bottom: 24vh; }
+  .discs__step--3 { left: var(--gutter); right: var(--gutter); top: auto; bottom: 9vh; width: auto; grid-template-columns: 1fr 1fr; gap: 22px 16px; }
+  .discs__step--3 span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; }
+}
+/* Меньше движения: знак уже собран, подписи идут обычным текстом под ним */
+.discs--still { height: auto; }
+.discs--still .discs__stage { position: relative; height: auto; padding: 0 var(--gutter); }
+.discs--still .discs__canvas { position: relative; height: 56vh; margin-bottom: 32px; }
+.discs--still .discs__step { position: static; width: auto; margin-bottom: 32px; text-align: left; justify-items: start; }
+
+/* ---------- Как запускаем релиз ---------- */
+.launch__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); overflow: clip; }
+.launch__list li { position: relative; isolation: isolate; border-bottom: 1px solid var(--line); transition: color 0.4s; }
+.launch__list li::before { content: ""; position: absolute; inset: 0 -12%; z-index: -1; background: var(--accent); transform: skewX(calc(var(--lean) * -1)) scaleX(0); transform-origin: 0 50%; transition: transform 0.7s var(--ease-io); }
+.launch__list li.is-active { color: var(--on-accent); }
+.launch__list li.is-active::before { transform: skewX(calc(var(--lean) * -1)); }
+.launch__row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 12px clamp(24px, 4vw, 64px); padding: clamp(18px, 2.2vw, 36px) 0; }
+.launch__row h3 { margin: 0; font: 800 clamp(22px, 4.2vw, 72px)/1.05 var(--display); text-transform: uppercase; letter-spacing: -0.025em; transition: transform 0.7s var(--ease); }
+.launch__list li.is-active h3 { transform: translateX(clamp(6px, 1.6vw, 28px)); }
+.launch__row p { margin: 0; max-width: 38ch; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.4; color: var(--mute); transition: color 0.4s; }
+.launch__list li.is-active p { color: var(--on-accent); }
+@media (max-width: 760px) { .launch__row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Вступай в семью ---------- */
+.family { padding-bottom: clamp(56px, 7vw, 110px); }
+.family__doors { --door-h: clamp(480px, 78svh, 820px); --cut: calc(var(--door-h) * var(--lean-tan)); list-style: none; margin: 0; padding: 0; display: flex; height: var(--door-h); overflow: clip; }
+.entry { position: relative; flex: 1 1 0; min-width: 0; isolation: isolate; color: var(--fg); transition: color 0.4s; }
+/* Каждая панель — параллелограмм: заходит на соседнюю ровно на величину скоса */
+.entry__photo { position: absolute; inset: 0 calc(var(--cut) / -2); z-index: -1; overflow: clip; clip-path: polygon(calc(var(--cut) + 3px) 0, 100% 0, calc(100% - var(--cut) - 3px) 100%, 0 100%); background: var(--panel-2); }
+.entry:first-child .entry__photo { left: calc(var(--cut) * -1); }
+.entry:last-child .entry__photo { right: calc(var(--cut) * -1); }
+.entry__photo .photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: grayscale(1) contrast(1.05); }
+.entry__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 5%, rgba(0, 0, 0, 0.88) 72%); }
+.entry__photo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--accent); transform: translateY(101%); transition: transform 0.65s var(--ease-io); }
+.entry__body { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: start; gap: 14px; padding: 0 calc(var(--cut) * 0.36) clamp(28px, 4vw, 56px) clamp(20px, 2.6vw, 48px); } /* справа — запас под скос панели */
+.entry:first-child .entry__body { padding-left: var(--gutter); }
+.entry h3 { margin: 0; font: 800 clamp(24px, 2.7vw, 48px)/1 var(--display); text-transform: uppercase; letter-spacing: -0.025em; }
+.entry p { margin: 0; max-width: 32ch; min-height: 4.8em; }
+.entry__cta { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; font-size: clamp(17px, 1.3vw, 20px); }
+.entry__cta span { border-bottom: 2px solid currentColor; }
+.entry__cta svg { transition: transform 0.4s var(--ease); }
+.entry__cta::after { content: ""; position: absolute; inset: 0; }
+.entry__cta:focus-visible { outline: 0; }
+.entry:has(.entry__cta:focus-visible) { outline: 2px solid var(--accent); outline-offset: -6px; }
+.entry__mail { position: relative; z-index: 1; display: inline-flex; align-items: center; min-height: 44px; opacity: 0.75; }
+.entry__mail:hover { opacity: 1; text-decoration: underline; }
+@media (hover: hover) {
+  .entry:hover { color: var(--on-accent); }
+  .entry:hover .entry__photo::before { transform: none; }
+  .entry:hover .entry__cta svg { transform: rotate(45deg); }
+}
+@media (max-width: 900px) {
+  .family__doors { --door-h: 330px; --slant: 9vw; height: auto; flex-direction: column; }
+  .entry { flex: none; min-height: var(--door-h); margin-top: calc(var(--slant) * -1 + 5px); }
+  .entry:first-child { margin-top: 0; }
+  .entry .entry__photo, .entry:first-child .entry__photo, .entry:last-child .entry__photo { inset: 0; clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%); }
+  .entry .entry__body, .entry:first-child .entry__body { padding: 0 var(--gutter) calc(var(--slant) + 26px); }
+  .entry p { min-height: 0; }
+}
+
+/* ---------- Прошедшие концерты ---------- */
+.past__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.past__list li { display: grid; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 200px) minmax(0, 0.8fr); align-items: baseline; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--mute); }
+.past__list b { color: var(--fg); font-size: 19px; font-weight: 700; }
+.past__list a { color: var(--fg); }
+.past__list a:hover { color: var(--accent); }
+@media (max-width: 760px) { .past__list li { grid-template-columns: minmax(0, 1fr) auto; } .past__list time { grid-column: 1 / -1; font-size: 14px; } .past__list span { grid-column: 1 / -1; font-size: 14px; } }
+
+/* Ссылка на артиста под релизом: зона нажатия 44 px без изменения вида */
+.release__meta a { position: relative; }
+.release__meta a::after { content: ""; position: absolute; inset: -11px -8px; }

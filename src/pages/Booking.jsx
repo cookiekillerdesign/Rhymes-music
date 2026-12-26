@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "../lib/useQuery";
 import { getArtists } from "../lib/api";
 import ArtistIndex from "../components/ArtistIndex";
@@ -15,6 +16,9 @@ const STEPS = [
 export default function Booking() {
   const { data } = useQuery(getArtists, []);
   const lineup = useLineup();
+  // Ссылки «для брендов» ведут сюда с ?format=brand: формат заявки уже выбран
+  const [params] = useSearchParams();
+  const defaultFormat = params.get("format") === "brand" ? "Интеграция с брендом" : undefined;
   const tour = LABEL.services.find((s) => s.title === "Концертные туры");
 
   return (
@@ -38,7 +42,7 @@ export default function Booking() {
       <section className="section booking-page" aria-labelledby="h-req">
         <h2 className="h-lg" id="h-req">Заявка</h2>
         <p className="muted">{lineup.items.length ? `В лайнапе: ${lineup.items.map((a) => a.name).join(", ")}` : "Лайнап пока пуст. Можно отправить общую заявку, букер подберёт артистов под ваше событие."}</p>
-        <BookingForm artists={lineup.items} onSent={lineup.clear} />
+        <BookingForm artists={lineup.items} onSent={lineup.clear} defaultFormat={defaultFormat} />
       </section>
     </main>
   );

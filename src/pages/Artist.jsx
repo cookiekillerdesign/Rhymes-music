@@ -20,6 +20,8 @@ import { useActiveSection } from "../lib/useActiveSection";
 import { GigList } from "../components/Gigs";
 import { SocialLinks } from "../components/Social";
 import { prefersReducedMotion, scrollToTarget } from "../lib/scroll";
+import { artistFacts, artistSeo } from "../lib/seo";
+import { useSeo } from "../lib/useSeo";
 import NotFound from "./NotFound";
 
 const TAB_LINE_GAP = 48;   // раздел активируется, когда его верх подошёл к табам на это расстояние
@@ -69,12 +71,9 @@ export default function Artist() {
     scrollToTarget(target, { offset: sectionOffset(target, tabsBar.current) });
   };
 
+  const own = useMemo(() => (concerts.data ?? []).filter((c) => c.artist_slug === slug), [concerts.data, slug]);
   // Заголовок вкладки и описание для соцсетей — у каждого артиста свои
-  useEffect(() => {
-    if (!a) return;
-    document.title = `${a.name} — Rhymes Music`;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", a.tagline ? `${a.name}: ${a.tagline}. Релизы, клипы и концерты.` : `${a.name}: релизы, клипы и концерты.`);
-  }, [a]);
+  useSeo(a ? artistSeo(a, { releases: a.releases, popular: a.popular, concerts: own }) : null);
 
   // Индикатор под активным табом; на телефоне активный таб прокручивается в зону видимости
   useEffect(() => {
@@ -116,7 +115,6 @@ export default function Artist() {
 
   const playable = [...a.popular, ...a.releases].filter((t) => t.preview || t.spotify);
   const first = playable[0];
-  const own = (concerts.data || []).filter((c) => c.artist_slug === a.slug);
   const bookingLink = (e) => goToSection(e, "booking");
 
   return (
@@ -161,7 +159,7 @@ export default function Artist() {
       <section id="about" className="asec wrap about">
         <h2 className="h-lg">Об артисте</h2>
         <div>
-          <p className="about__bio">{a.bio || `${a.name} — артист лейбла Rhymes Music. Подробная биография появится здесь в ближайшее время.`}</p>
+          <p className="about__bio">{a.bio || artistFacts(a, a.releases, a.popular)}</p>
           {a.bio && a.bioSource && (
             <p className="about__source">
               По материалам <a href={a.bioSource} target="_blank" rel="noopener noreferrer">Википедии</a> (CC BY-SA)
@@ -212,7 +210,7 @@ export default function Artist() {
           <GigList gigs={own} ctaVariant="ghost" />
         ) : (
           <div className="empty">
-            <p>Ближайшие даты ещё не объявлены. Хотите привезти артиста в свой город?</p>
+            <p>Новых дат пока нет. Следующий город может быть вашим.</p>
             <a className="btn btn--ghost" href="#booking" onClick={bookingLink}>Оставить заявку</a>
           </div>
         )}

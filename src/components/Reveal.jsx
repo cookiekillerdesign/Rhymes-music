@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
  * Заголовок секции: строки выезжают из-под маски, когда блок входит в экран.
  * Это единственный повторяющийся эффект появления на сайте.
  */
-export function RevealTitle({ as: Tag = "h2", className = "", children }) {
+export function RevealTitle({ as: Tag = "h2", className = "", children, ...rest }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -16,7 +16,7 @@ export function RevealTitle({ as: Tag = "h2", className = "", children }) {
   }, []);
   const lines = Array.isArray(children) ? children : [children];
   return (
-    <Tag ref={ref} className={`reveal ${className}`}>
+    <Tag ref={ref} className={`reveal ${className}`} {...rest}>
       {lines.map((l, i) => (
         <span className="reveal__line" key={i}><span style={{ transitionDelay: `${i * 80}ms` }}>{l}</span></span>
       ))}
@@ -46,5 +46,6 @@ export function CountUp({ value, suffix = "" }) {
     io.observe(el);
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [value, suffix]);
-  return <span ref={ref}>0{suffix}</span>;
+  // В разметке сразу настоящее число: его видят роботы и те, у кого анимация не запустилась
+  return <span ref={ref}>{new Intl.NumberFormat("ru-RU").format(value)}{suffix}</span>;
 }

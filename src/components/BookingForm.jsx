@@ -6,7 +6,7 @@ import Honeypot from "./Honeypot";
 const FORMATS = ["Концерт", "Фестиваль", "Клубное шоу", "Частное мероприятие", "Корпоратив", "Интеграция с брендом"];
 
 /* Заявка на выступление. Поля — то, без чего букер не сможет ответить с ценой */
-export default function BookingForm({ artists = [], onSent, compact = false }) {
+export default function BookingForm({ artists = [], onSent, compact = false, defaultFormat = FORMATS[0] }) {
   const id = useId();
   const [status, setStatus] = useState({ state: "idle", msg: "" });
 
@@ -43,7 +43,7 @@ export default function BookingForm({ artists = [], onSent, compact = false }) {
       <div className="booking__grid">
         <div className="field">
           <label htmlFor={`${id}-format`}>Формат</label>
-          <select id={`${id}-format`} name="format" defaultValue={FORMATS[0]}>
+          <select id={`${id}-format`} name="format" defaultValue={defaultFormat}>
             {FORMATS.map((x) => <option key={x}>{x}</option>)}
           </select>
         </div>

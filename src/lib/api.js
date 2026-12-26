@@ -15,6 +15,19 @@ async function from(table, query = (q) => q) {
   return data;
 }
 
+/** Supabase отдаёт не больше 1000 строк за запрос и молча обрезает остальное */
+const PAGE_SIZE = 1000;
+
+/** Все строки таблицы постранично. id в конце сортировки — чтобы страницы не пересекались */
+async function fromAll(table, query = (q) => q) {
+  const rows = [];
+  for (let start = 0; ; start += PAGE_SIZE) {
+    const page = await from(table, (q) => query(q).order("id").range(start, start + PAGE_SIZE - 1));
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) return rows;
+  }
+}
+
 /*
  * Кеш запросов: getArtists нужен шапке, футеру, лайнапу и странице одновременно —
  * без кеша это 3–4 одинаковых запроса на каждую страницу. Храним промис (а не результат),
@@ -102,15 +115,34 @@ export async function getArtist(slug) {
   return { ...full, popular, releases: sortReleasesNewestFirst(full.releases || []), videos: full.videos || [], events: full.events || [], socials: full.socials || [], next };
 }
 
+/** Общая обработка релизов из базы: только видимые артисты, без дублей фитов, от новых к старым */
+const toReleaseList = (rows, artists) => {
+  const visible = new Set(artists.map((a) => a.slug));
+  return uniqueReleases(sortReleasesNewestFirst(
+    rows.filter((r) => visible.has(r.artist_slug)).map((r) => ({ ...mapRelease(r), slug: r.artist_slug }))
+  ));
+};
+
 /** Все релизы видимых артистов от новых к старым */
 export async function getReleases() {
   const artists = await getArtists();
   if (!isLive) {
     return uniqueReleases(sortReleasesNewestFirst(ARTISTS.flatMap((a) => (a.releases || []).map((r) => ({ ...r, slug: a.slug })))));
   }
-  const visible = new Set(artists.map((a) => a.slug));
-  const rows = await cached("releases", () => from("releases", (q) => q.eq("hidden", false).order("sort")));
-  return uniqueReleases(sortReleasesNewestFirst(rows.filter((r) => visible.has(r.artist_slug)).map((r) => ({ ...mapRelease(r), slug: r.artist_slug }))));
+  const rows = await cached("releases", () => fromAll("releases", (q) => q.eq("hidden", false).order("sort")));
+  return toReleaseList(rows, artists);
+}
+
+/** С запасом: часть строк уйдёт как дубли фитов и релизы скрытых артистов */
+const LATEST_ROWS = 60;
+
+/** Свежие релизы для главной: лёгкий запрос вместо всего каталога */
+export async function getLatestReleases() {
+  if (!isLive) return (await getReleases()).slice(0, LATEST_ROWS);
+  const artists = await getArtists();
+  const rows = await cached("releases:latest", () => from("releases", (q) =>
+    q.eq("hidden", false).order("released_on", { ascending: false, nullsFirst: false }).order("id").limit(LATEST_ROWS)));
+  return toReleaseList(rows, artists);
 }
 
 /**
@@ -182,6 +214,15 @@ export async function getConcerts() {
   const visible = new Set((await getArtists()).map((a) => a.slug));
   const rows = await cached("concerts", () => from("concerts", (q) => q.eq("status", "published").gte("date", today).order("date")));
   // Концерты артистов-черновиков не показываем (то же проверяет RLS через artist_visible)
+  return rows.filter((c) => visible.has(c.artist_slug));
+}
+
+/** Прошедшие концерты, от недавних к давним: доказательство, что туры идут, когда новых дат ещё нет */
+export async function getPastConcerts() {
+  const today = todayISO();
+  if (!isLive) return CONCERTS.filter((c) => c.date < today).sort(byDateAsc).reverse();
+  const visible = new Set((await getArtists()).map((a) => a.slug));
+  const rows = await cached("concerts:past", () => from("concerts", (q) => q.eq("status", "published").lt("date", today).order("date", { ascending: false }).limit(60)));
   return rows.filter((c) => visible.has(c.artist_slug));
 }
 
